@@ -3467,9 +3467,9 @@ async function load(){
     state.buddies=(b.data||[]).map(x=>{const joined=1+(jc[x.id]||0);return{id:x.id,cat:x.cat,title:x.title,note:x.note,time:x.time_text,place:x.place,max:x.max_people,joined,host:x.host,status:x.status==='cancelled'?'cancelled':(joined>=x.max_people?'full':'open'),mine:x.user_id===uid,me:x.user_id===uid||!!jm[x.id]};});
     SG=s.data||[];RP=r.data||[];
     renderAll();renderSg();
-  }catch(e){showToast('数据加载失败，请检查网络');}
+  }catch(e){showToast('数据加载失败，请检查网络');alert('数据加载失败\n原因：'+(e&&(e.message||e.code)||JSON.stringify(e)));}
 }
-async function run(fn,okMsg,failMsg){try{const r=await fn();if(r&&r.error)throw r.error;await load();if(okMsg)showToast(okMsg);}catch(e){showToast(failMsg||'操作失败，请稍后再试');}}
+async function run(fn,okMsg,failMsg){try{const r=await fn();if(r&&r.error)throw r.error;await load();if(okMsg)showToast(okMsg);}catch(e){showToast(failMsg||'操作失败，请稍后再试');alert((failMsg||'操作失败')+'\n原因：'+(e&&(e.message||e.code)||JSON.stringify(e)));}}
 // ---- 拦截提交 ----
 document.addEventListener('submit',e=>{
   const id=e.target.id;if(!live||(id!=='forumForm'&&id!=='buddyForm'))return;
@@ -3518,7 +3518,7 @@ switchMainTab=function(t){_sw(t);if(t==='shop'&&live&&!owner){$('postShopSection
     let r=await sb.auth.getSession(),ss=r.data&&r.data.session;
     if(!ss){const s=await sb.auth.signInAnonymously();if(s.error)throw s.error;ss=s.data.session;}
     uid=ss.user.id;live=true;$('myUid').textContent=uid;
-  }catch(e){live=false;showToast('暂时连不上服务器，当前显示本地演示数据');}
+  }catch(e){live=false;showToast('暂时连不上服务器，当前显示本地演示数据');alert('登录失败\n原因：'+(e&&(e.message||e.code)||String(e)));}
   await load();renderSg();
   if(currentMainTab==='shop')switchMainTab('shop');
   setInterval(()=>{if(document.hidden)return;const t=(document.activeElement||{}).tagName;if(t==='INPUT'||t==='TEXTAREA')return;load();},30000);
