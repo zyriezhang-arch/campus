@@ -1,0 +1,3529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>校园生活服务综合平台 · 第 8 版</title>
+  <meta name="claude:search" content="校园生活服务平台演示：跑腿代办、二手租赁、拼车拼饭、校园超市，带担保托管、自动分账、订单聊天、评价打分和优惠券。手机优先的浅色界面，类似闲鱼加美团的校园版小程序。" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+  html{-webkit-text-size-adjust:100%}button{touch-action:manipulation}
+    @media(max-width:640px){input,select,textarea{font-size:16px!important}main{padding-bottom:calc(5rem + env(safe-area-inset-bottom))}}
+    #walletModal>div,#proofModal>div,#notifyModal>div{max-height:92vh;overflow-y:auto}
+    .tabbar{scrollbar-width:none}.tabbar::-webkit-scrollbar{display:none}.tabbar button{white-space:nowrap}
+  body{background:linear-gradient(180deg,#f8fafc 0%,#eef2ff 70%);letter-spacing:.01em}
+    header{backdrop-filter:blur(14px);background:rgba(255,255,255,.82)!important}
+    .shadow-sm{box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px -10px rgba(15,23,42,.12)!important}
+    .bg-indigo-600{background-image:linear-gradient(135deg,#6366f1,#4f46e5)}
+    .rounded-2xl.border{border-color:rgba(148,163,184,.28)}
+    html.dark{color-scheme:dark}html.dark body{background:#0b1020;color:#e2e8f0}
+    html.dark header{background:rgba(15,22,40,.82)!important}
+    html.dark .bg-white{background-color:#151b2e!important}
+    html.dark .bg-slate-50,html.dark .bg-slate-100{background-color:#1c2438!important}
+    html.dark .text-slate-900,html.dark .text-slate-800{color:#f1f5f9!important}
+    html.dark .text-slate-700,html.dark .text-slate-600{color:#cbd5e1!important}
+    html.dark .text-slate-500,html.dark .text-slate-400{color:#94a3b8!important}
+    html.dark .border-slate-200,html.dark .border-slate-100,html.dark .border-slate-300{border-color:#2a3350!important}
+    html.dark input,html.dark select,html.dark textarea{background-color:#0f1526;color:#e2e8f0}
+    html.dark .divide-slate-100>*{border-color:#2a3350!important}
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <!-- 顶部导航与数据概览 -->
+  <header class="bg-white border-b border-slate-200 sm:sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold text-sm">跑</span>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900">跑腿互助与校园生活平台</h1>
+          <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">v9 分区导航 · 找搭子 · 论坛</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">按服务分区：跑腿 · 二手 · 租赁 · 拼车 · 拼饭 · 超市 · 找搭子 · 论坛</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- 平台抽成比例调节 -->
+        <div class="flex items-center gap-2.5 bg-slate-100 px-3 py-2 rounded-xl">
+          <label for="commissionInput" class="text-xs font-medium text-slate-600 whitespace-nowrap">平台中介费率</label>
+          <input
+            id="commissionInput"
+            type="range"
+            min="1"
+            max="30"
+            value="10"
+            class="w-20 sm:w-24 accent-indigo-600 cursor-pointer"
+          />
+          <span id="commissionValue" class="text-sm font-bold text-indigo-600 w-10 text-right">10%</span>
+        </div>
+
+        <!-- 通知中心按钮 -->
+        <button
+          id="openNotifyBtn"
+          type="button"
+          class="relative bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 text-slate-700 text-xs font-semibold px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5"
+        >
+          <span>通知订阅</span>
+          <span id="unreadNotifyBadge" class="hidden px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white leading-none">0</span>
+        </button>
+
+        <button
+          id="openWalletModalBtn"
+          type="button"
+          class="bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+        >
+          绑定与钱包管理
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- 账户钱包与资金托管概览 -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between gap-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-xs font-medium text-slate-500">下单人 / 买家付款钱包</span>
+            <p id="posterBalanceDisplay" class="text-2xl font-bold text-slate-900 mt-0.5">¥150.00</p>
+          </div>
+          <span id="posterMethodBadge" class="px-2 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700">已绑定</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <span id="posterAccountText" class="text-xs text-slate-500 truncate">微信支付 · wx_lin88</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="quickRechargeBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 cursor-pointer">+ 充值 ¥50</button>
+            <button type="button" data-bind-role="poster" class="open-bind-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">换绑</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between gap-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-xs font-medium text-slate-500">接单人 / 卖家 / 店主收款钱包</span>
+            <p id="runnerBalanceDisplay" class="text-2xl font-bold text-emerald-600 mt-0.5">¥18.00</p>
+          </div>
+          <span id="runnerMethodBadge" class="px-2 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700">已绑定</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <span id="runnerAccountText" class="text-xs text-slate-500 truncate">支付宝 · 138****5678</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="quickWithdrawBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 cursor-pointer">提现</button>
+            <button type="button" data-bind-role="runner" class="open-bind-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">换绑</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-indigo-600 rounded-2xl p-4 text-white shadow-sm flex flex-col justify-between gap-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-xs text-indigo-100">平台累计中介费</span>
+            <p id="statRevenue" class="text-2xl font-bold mt-0.5">¥0.00</p>
+          </div>
+          <span class="px-2 py-1 rounded-lg text-xs font-medium bg-indigo-500/60 text-white">担保托管中</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-indigo-500/50 text-xs text-indigo-100">
+          <span>当前托管资金：<strong id="escrowTotalDisplay" class="text-white">¥0.00</strong></span>
+          <button type="button" id="resetDemoBtn" class="underline hover:text-white cursor-pointer">重置演示数据</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 当前关注订阅提示条 -->
+    <section class="bg-white rounded-2xl px-4 py-3 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="font-semibold text-slate-700">正在关注通知：</span>
+        <div id="activeWatchSummary" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+      <button type="button" id="inlineManageWatchBtn" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 cursor-pointer shrink-0">
+        设置关注话题 →
+      </button>
+    </section>
+
+    <!-- 订单状态统计条 -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl px-4 py-3 border border-slate-200 shadow-sm flex items-center justify-between">
+        <span class="text-xs text-slate-500">待接单</span>
+        <span id="statOpen" class="text-xl font-bold text-slate-900">0</span>
+      </div>
+      <div class="bg-white rounded-2xl px-4 py-3 border border-slate-200 shadow-sm flex items-center justify-between">
+        <span class="text-xs text-slate-500">进行中</span>
+        <span id="statInProgress" class="text-xl font-bold text-amber-600">0</span>
+      </div>
+      <div class="bg-white rounded-2xl px-4 py-3 border border-slate-200 shadow-sm flex items-center justify-between">
+        <span class="text-xs text-slate-500">已完成</span>
+        <span id="statCompleted" class="text-xl font-bold text-emerald-600">0</span>
+      </div>
+      <div class="bg-white rounded-2xl px-4 py-3 border border-slate-200 shadow-sm flex items-center justify-between">
+        <span class="text-xs text-slate-500">已取消退款</span>
+        <span id="statCancelled" class="text-xl font-bold text-slate-400">0</span>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- 左侧：动态发布表单（随右侧 Tab 自动切换） -->
+      <aside class="lg:col-span-4 space-y-4">
+        <!-- 表单 1：发布跑腿与任意服务 -->
+        <section id="postTaskSection" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <h2 class="text-base font-bold text-slate-900 mb-1">发布新需求（担保付款）</h2>
+          <p class="text-xs text-slate-500 mb-4">可选预设分类或自定义任意服务，发布时从下单人钱包预扣托管。</p>
+
+          <form id="postForm" class="space-y-3.5">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="taskCategory" class="block text-xs font-medium text-slate-600 mb-1">服务类型</label>
+                <select
+                  id="taskCategory"
+                  class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="代拿快递">代拿快递</option>
+                  <option value="代买跑腿">代买跑腿</option>
+                  <option value="生活互助">生活互助</option>
+                  <option value="自定义任意服务">自定义任意服务</option>
+                </select>
+              </div>
+              <div>
+                <label for="taskLocation" class="block text-xs font-medium text-slate-600 mb-1">区域 / 楼栋</label>
+                <input
+                  id="taskLocation"
+                  type="text"
+                  required
+                  maxlength="16"
+                  placeholder="例如：3号楼 / 南门"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div id="customCategoryWrap" class="hidden">
+              <label for="customCategoryInput" class="block text-xs font-medium text-indigo-700 mb-1">自定义服务名称</label>
+              <input
+                id="customCategoryInput"
+                type="text"
+                maxlength="16"
+                placeholder="例如：宠物喂养、电脑清灰、摄影跟拍"
+                class="w-full rounded-xl border border-indigo-300 bg-indigo-50/40 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label for="taskTitle" class="block text-xs font-medium text-slate-600 mb-1">需求标题</label>
+              <input
+                id="taskTitle"
+                type="text"
+                required
+                maxlength="40"
+                placeholder="例如：南门菜鸟驿站取 2 个小件"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label for="taskDesc" class="block text-xs font-medium text-slate-600 mb-1">具体要求（时间 / 地点 / 细节）</label>
+              <textarea
+                id="taskDesc"
+                rows="3"
+                required
+                maxlength="200"
+                placeholder="写明服务内容、地点、期望完成时间或特殊说明"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+              ></textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="taskBudget" class="block text-xs font-medium text-slate-600 mb-1">托管预算 (元)</label>
+                <input
+                  id="taskBudget"
+                  type="number"
+                  min="1"
+                  step="0.5"
+                  required
+                  placeholder="15"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label for="taskPoster" class="block text-xs font-medium text-slate-600 mb-1">发布人昵称</label>
+                <input
+                  id="taskPoster"
+                  type="text"
+                  required
+                  maxlength="16"
+                  placeholder="小李"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div id="postPaymentHint" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-600">
+              付款方式：微信支付 · 可用余额 ¥150.00
+            </div>
+
+            <button
+              type="submit"
+              class="w-full bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm py-2.5 rounded-xl transition-colors cursor-pointer"
+            >
+              托管付款并发布任务
+            </button>
+          </form>
+        </section>
+
+        <!-- 表单 2：上架二手转卖或物品租赁 -->
+        <section id="postMarketSection" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <h2 class="text-base font-bold text-slate-900 mb-1">上架二手 / 租赁物品</h2>
+          <p class="text-xs text-slate-500 mb-4">买家购买或租客租用时先付款到平台托管，确认收货或归还后自动抽成并退还押金。</p>
+
+          <form id="marketForm" class="space-y-3.5">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="marketType" class="block text-xs font-medium text-slate-600 mb-1">交易模式</label>
+                <select
+                  id="marketType"
+                  class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="resale">二手转卖</option>
+                  <option value="rental">物品租赁</option>
+                </select>
+              </div>
+              <div>
+                <label for="marketLocation" class="block text-xs font-medium text-slate-600 mb-1">交接区域</label>
+                <input
+                  id="marketLocation"
+                  type="text"
+                  required
+                  maxlength="16"
+                  placeholder="例如：图书馆"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="marketTitle" class="block text-xs font-medium text-slate-600 mb-1">物品名称</label>
+              <input
+                id="marketTitle"
+                type="text"
+                required
+                maxlength="40"
+                placeholder="例如：95新索尼降噪耳机 / 游戏账号"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label for="marketDesc" class="block text-xs font-medium text-slate-600 mb-1">成色与交接说明</label>
+              <textarea
+                id="marketDesc"
+                rows="3"
+                required
+                maxlength="200"
+                placeholder="说明物品成色、配置、账号区服或自提归还要求"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+              ></textarea>
+            </div>
+
+            <div id="resalePriceWrap">
+              <label for="marketPrice" class="block text-xs font-medium text-slate-600 mb-1">转卖售价 (元)</label>
+              <input
+                id="marketPrice"
+                type="number"
+                min="1"
+                step="0.5"
+                required
+                placeholder="80"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div id="rentalPriceWrap" class="hidden grid grid-cols-2 gap-3">
+              <div>
+                <label for="marketDailyRate" class="block text-xs font-medium text-slate-600 mb-1">日租金 (元/天)</label>
+                <input
+                  id="marketDailyRate"
+                  type="number"
+                  min="1"
+                  step="0.5"
+                  placeholder="15"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label for="marketDeposit" class="block text-xs font-medium text-slate-600 mb-1">可退押金 (元)</label>
+                <input
+                  id="marketDeposit"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="50"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="marketSeller" class="block text-xs font-medium text-slate-600 mb-1">卖家 / 出租方昵称</label>
+              <input
+                id="marketSeller"
+                type="text"
+                required
+                maxlength="16"
+                placeholder="阿强"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="w-full bg-slate-900 hover:bg-indigo-600 text-white font-semibold text-sm py-2.5 rounded-xl transition-colors cursor-pointer"
+            >
+              上架到二手与租赁市场
+            </button>
+          </form>
+        </section>
+
+        <!-- 表单 3：发起拼车或拼饭 -->
+        <section id="postGroupSection" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <h2 class="text-base font-bold text-slate-900 mb-1">发起拼车 / 拼饭拼单</h2>
+          <p class="text-xs text-slate-500 mb-4">参与者加入时先付款托管，成团后自动抽成结算；未成团可随时退款。</p>
+
+          <form id="groupForm" class="space-y-3.5">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="groupType" class="block text-xs font-medium text-slate-600 mb-1">拼单类型</label>
+                <select
+                  id="groupType"
+                  class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="carpool">拼车出行</option>
+                  <option value="meal">拼饭拼单</option>
+                </select>
+              </div>
+              <div>
+                <label for="groupTime" class="block text-xs font-medium text-slate-600 mb-1">出发 / 截单时间</label>
+                <input
+                  id="groupTime"
+                  type="text"
+                  required
+                  maxlength="20"
+                  placeholder="例如：今晚 18:30"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="groupTitle" class="block text-xs font-medium text-slate-600 mb-1">路线 / 餐厅主题</label>
+              <input
+                id="groupTitle"
+                type="text"
+                required
+                maxlength="40"
+                placeholder="例如：学校南门 → 高铁站拼车 / 拼海底捞外卖"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label for="groupDesc" class="block text-xs font-medium text-slate-600 mb-1">集合点与说明</label>
+              <textarea
+                id="groupDesc"
+                rows="2"
+                required
+                maxlength="160"
+                placeholder="写明上车点、行李要求或外卖配送费平摊规则"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+              ></textarea>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label for="groupPerPrice" class="block text-xs font-medium text-slate-600 mb-1">每人(元)</label>
+                <input
+                  id="groupPerPrice"
+                  type="number"
+                  min="1"
+                  step="0.5"
+                  required
+                  placeholder="15"
+                  class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label for="groupMaxPeople" class="block text-xs font-medium text-slate-600 mb-1">招募人数</label>
+                <input
+                  id="groupMaxPeople"
+                  type="number"
+                  min="2"
+                  max="10"
+                  required
+                  value="3"
+                  class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label for="groupHost" class="block text-xs font-medium text-slate-600 mb-1">发起人</label>
+                <input
+                  id="groupHost"
+                  type="text"
+                  required
+                  maxlength="12"
+                  placeholder="小陈"
+                  class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm py-2.5 rounded-xl transition-colors cursor-pointer"
+            >
+              发布拼车 / 拼饭团
+            </button>
+          </form>
+        </section>
+
+        <!-- 表单 4：校园超市商品上架（店主管理） -->
+        <section id="postShopSection" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <h2 class="text-base font-bold text-slate-900 mb-1">校园超市 · 商品上新</h2>
+          <p class="text-xs text-slate-500 mb-4">店主可随时上架零食、饮料或日用品；满 ¥20 免配送费，未满收 ¥2.00 跑腿费。</p>
+
+          <form id="shopAddForm" class="space-y-3.5">
+            <div>
+              <label for="shopItemCat" class="block text-xs font-medium text-slate-600 mb-1">商品分类</label>
+              <select
+                id="shopItemCat"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                <option value="零食饮料">零食饮料</option>
+                <option value="日用百货">日用百货</option>
+                <option value="学习文具">学习文具</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="shopItemName" class="block text-xs font-medium text-slate-600 mb-1">商品名称</label>
+              <input
+                id="shopItemName"
+                type="text"
+                required
+                maxlength="30"
+                placeholder="例如：维他柠檬茶 250ml*6 盒"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="shopItemPrice" class="block text-xs font-medium text-slate-600 mb-1">单价 (元)</label>
+                <input
+                  id="shopItemPrice"
+                  type="number"
+                  min="0.5"
+                  step="0.5"
+                  required
+                  placeholder="14.5"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label for="shopItemStock" class="block text-xs font-medium text-slate-600 mb-1">库存数量</label>
+                <input
+                  id="shopItemStock"
+                  type="number"
+                  min="1"
+                  step="1"
+                  required
+                  value="20"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm py-2.5 rounded-xl transition-colors cursor-pointer"
+            >
+              上架到校园超市
+            </button>
+          </form>
+        </section>
+      </aside>
+
+      <!-- 右侧：五大核心模块切换 -->
+      <section class="lg:col-span-8 space-y-4">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div class="tabbar flex bg-slate-200/70 p-1 rounded-xl gap-0.5 overflow-x-auto max-w-full">
+            <button
+              type="button"
+              id="tabTasksBtn"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer"
+            >
+              任务大厅
+            </button>
+            <button
+              type="button"
+              id="tabMarketBtn"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+            >
+              二手租赁 (<span id="marketCountBadge">0</span>)
+            </button>
+            <button
+              type="button"
+              id="tabGroupBtn"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+            >
+              拼车拼饭 (<span id="groupCountBadge">0</span>)
+            </button>
+            <button
+              type="button"
+              id="tabShopBtn"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+            >
+              校园超市
+            </button>
+            <button
+              type="button"
+              id="tabLedgerBtn"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+            >
+              资金流水 (<span id="ledgerCountBadge">0</span>)
+            </button>
+          </div>
+
+          <div id="roleViewGroup" class="inline-flex bg-white border border-slate-200 p-1 rounded-xl shadow-xs">
+            <button type="button" data-role-view="all" class="role-view-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white cursor-pointer">全部</button>
+            <button type="button" data-role-view="poster" class="role-view-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">下单人</button>
+            <button type="button" data-role-view="runner" class="role-view-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">接单人</button>
+          </div>
+        </div>
+
+        <!-- 视图 1：任务大厅 -->
+        <div id="tasksView" class="space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input
+                id="taskSearchInput"
+                type="search"
+                placeholder="搜索任务标题、描述、区域或发布人..."
+                class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <div class="flex items-center gap-2">
+                <select
+                  id="taskSortSelect"
+                  aria-label="任务排序"
+                  class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="newest">最新发布</option>
+                  <option value="price_desc">预算从高到低</option>
+                  <option value="price_asc">预算从低到高</option>
+                </select>
+                <select
+                  id="statusFilter"
+                  aria-label="按状态筛选"
+                  class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="全部">全部状态</option>
+                  <option value="open">只看待接单</option>
+                  <option value="in_progress">只看进行中</option>
+                  <option value="completed">只看已完成</option>
+                  <option value="cancelled">只看已取消</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="categoryFilters" class="flex flex-wrap gap-1.5">
+              <button type="button" data-category="全部" class="filter-cat px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white cursor-pointer">全部</button>
+              <button type="button" data-category="代拿快递" class="filter-cat px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">代拿快递</button>
+              <button type="button" data-category="代买跑腿" class="filter-cat px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">代买跑腿</button>
+              <button type="button" data-category="生活互助" class="filter-cat px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">生活互助</button>
+              <button type="button" data-category="自定义服务" class="filter-cat px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">自定义服务</button>
+            </div>
+          </div>
+
+          <div id="taskList" class="space-y-3"></div>
+        </div>
+
+        <!-- 视图 2：二手转卖与租赁市场 -->
+        <div id="marketView" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input
+                id="marketSearchInput"
+                type="search"
+                placeholder="搜索物品名称、描述、区域或卖家..."
+                class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <select
+                id="marketSortSelect"
+                aria-label="商品排序"
+                class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                <option value="newest">最新上架</option>
+                <option value="price_desc">价格/日租从高到低</option>
+                <option value="price_asc">价格/日租从低到高</option>
+              </select>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div id="marketTypeFilters" class="flex flex-wrap gap-1.5">
+                <button type="button" data-market-type="all" class="filter-mkt px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white cursor-pointer">全部物品</button>
+                <button type="button" data-market-type="resale" class="filter-mkt px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">二手转卖</button>
+                <button type="button" data-market-type="rental" class="filter-mkt px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">物品租赁</button>
+              </div>
+              <span class="text-xs text-slate-500">支持上传交接/归还拍照凭证后结算</span>
+            </div>
+          </div>
+
+          <div id="marketList" class="space-y-3"></div>
+        </div>
+
+        <!-- 视图 3：拼车拼饭 -->
+        <div id="groupView" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+            <div id="groupTypeFilters" class="flex flex-wrap gap-1.5">
+              <button type="button" data-group-type="all" class="filter-grp px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white cursor-pointer">全部拼单</button>
+              <button type="button" data-group-type="carpool" class="filter-grp px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">拼车出行</button>
+              <button type="button" data-group-type="meal" class="filter-grp px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">拼饭拼单</button>
+            </div>
+            <input
+              id="groupSearchInput"
+              type="search"
+              placeholder="搜索路线、餐厅或时间..."
+              class="w-full sm:w-56 rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
+          <div id="groupList" class="space-y-3"></div>
+        </div>
+
+        <!-- 视图 4：校园超市 -->
+        <div id="shopView" class="hidden space-y-4">
+          <!-- 超市筛选与搜索 -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+            <div id="shopCatFilters" class="flex flex-wrap gap-1.5">
+              <button type="button" data-shop-cat="all" class="filter-shop px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white cursor-pointer">全部商品</button>
+              <button type="button" data-shop-cat="零食饮料" class="filter-shop px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">零食饮料</button>
+              <button type="button" data-shop-cat="日用百货" class="filter-shop px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">日用百货</button>
+              <button type="button" data-shop-cat="学习文具" class="filter-shop px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">学习文具</button>
+            </div>
+            <input
+              id="shopSearchInput"
+              type="search"
+              placeholder="搜索超市商品..."
+              class="w-full sm:w-48 rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
+          <!-- 商品网格 -->
+          <div id="shopGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+          <!-- 购物车结算条 -->
+          <div class="bg-white rounded-2xl border border-indigo-200 shadow-sm p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-900">超市购物车结算</h3>
+              <span id="shopCartSummary" class="text-xs text-slate-500">已选 0 件 · 满 ¥20 免配送费</span>
+            </div>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <input
+                id="shopAddressInput"
+                type="text"
+                maxlength="30"
+                placeholder="填写收货楼栋/寝室（如：3号楼 402）"
+                class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <button
+                type="button"
+                id="shopCheckoutBtn"
+                class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl cursor-pointer shrink-0"
+              >
+                下单付款（¥0.00）
+              </button>
+            </div>
+          </div>
+
+          <!-- 超市订单记录 -->
+          <div id="shopOrdersWrap" class="space-y-2.5"></div>
+        </div>
+
+        <!-- 视图 5：资金流水明细 -->
+        <div id="ledgerView" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">平台资金托管、退款与分账流水</h3>
+              <p class="text-xs text-slate-500 mt-0.5">每笔跑腿、二手租赁、拼车拼饭及校园超市订单都会记录在此</p>
+            </div>
+          </div>
+          <div id="ledgerList" class="divide-y divide-slate-100 max-h-[520px] overflow-y-auto"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 上传交付凭证弹窗 -->
+  <div id="proofModal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">上传交付凭证</h3>
+          <p id="proofTargetTitle" class="text-xs text-slate-500 mt-0.5 truncate max-w-[300px]"></p>
+        </div>
+        <button type="button" id="closeProofModalBtn" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-2 cursor-pointer">✕</button>
+      </div>
+
+      <form id="proofForm" class="space-y-3.5">
+        <div>
+          <label for="proofFileInput" class="block text-xs font-medium text-slate-600 mb-1">选择照片凭证（如取件照、送达照、验货照）</label>
+          <input
+            id="proofFileInput"
+            type="file"
+            accept="image/*"
+            class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer"
+          />
+          <button
+            type="button"
+            id="useSampleProofBtn"
+            class="mt-2 text-xs font-medium text-indigo-600 hover:underline cursor-pointer"
+          >
+            没有现成图片？点此一键生成示例交付凭证图
+          </button>
+        </div>
+
+        <div id="proofDraftPreviewWrap" class="hidden rounded-xl border border-slate-200 p-2 bg-slate-50">
+          <img id="proofDraftPreviewImg" alt="交付凭证预览" class="w-full max-h-40 object-contain rounded-lg" />
+        </div>
+
+        <div>
+          <label for="proofNoteInput" class="block text-xs font-medium text-slate-600 mb-1">交付说明</label>
+          <textarea
+            id="proofNoteInput"
+            rows="2"
+            required
+            maxlength="120"
+            placeholder="例如：快递已放到 3 号楼宿管处，照片已拍好"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+          ></textarea>
+        </div>
+
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl cursor-pointer">
+          确认提交交付凭证
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 凭证大图预览弹窗 -->
+  <div id="proofLightbox" class="hidden fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-bold text-slate-900">交付凭证详情</span>
+        <button type="button" id="closeLightboxBtn" class="text-slate-400 hover:text-slate-700 font-bold px-2 cursor-pointer">✕</button>
+      </div>
+      <img id="lightboxImg" alt="凭证大图" class="w-full max-h-[60vh] object-contain rounded-xl bg-slate-100" />
+      <p id="lightboxNote" class="text-xs text-slate-600"></p>
+    </div>
+  </div>
+
+  <!-- 通知订阅与消息中心弹窗 -->
+  <div id="notifyModal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl space-y-5 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">通知订阅与消息中心</h3>
+          <p class="text-xs text-slate-500 mt-0.5">每当有人发布或下单命中你的关注话题，都会立刻收到提醒</p>
+        </div>
+        <button type="button" id="closeNotifyModalBtn" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3 shrink-0">
+        <div class="text-xs font-semibold text-slate-700">1. 选择或添加关注话题（点击切换开关）</div>
+        <div id="watchTagList" class="flex flex-wrap gap-2"></div>
+        <form id="addWatchForm" class="flex items-center gap-2">
+          <input
+            id="newWatchInput"
+            type="text"
+            maxlength="16"
+            placeholder="输入自定义关注词，如：拼车、零食、耳机"
+            class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer shrink-0">
+            + 添加关注
+          </button>
+        </form>
+      </div>
+
+      <div class="flex items-center justify-between shrink-0">
+        <span class="text-xs font-semibold text-slate-700">2. 收到的实时通知</span>
+        <div class="flex items-center gap-3">
+          <button type="button" id="markAllReadBtn" class="text-xs font-medium text-indigo-600 hover:underline cursor-pointer">全部标为已读</button>
+          <button type="button" id="clearNotifyBtn" class="text-xs font-medium text-slate-400 hover:text-rose-600 cursor-pointer">清空</button>
+        </div>
+      </div>
+
+      <div id="notifyList" class="divide-y divide-slate-100 overflow-y-auto flex-1 min-h-[160px] border border-slate-200 rounded-xl"></div>
+    </div>
+  </div>
+
+  <!-- 绑定支付/收款与钱包弹窗 -->
+  <div id="walletModal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">绑定支付与收款账户</h3>
+        <button type="button" id="closeWalletModalBtn" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+        <button type="button" id="modalRolePosterBtn" class="py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs cursor-pointer">下单人/买家付款方式</button>
+        <button type="button" id="modalRoleRunnerBtn" class="py-2 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer">接单人/卖家收款方式</button>
+      </div>
+
+      <form id="bindAccountForm" class="space-y-3.5">
+        <div>
+          <label for="bindChannel" class="block text-xs font-medium text-slate-600 mb-1">渠道类型</label>
+          <select id="bindChannel" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="微信支付">微信支付</option>
+            <option value="支付宝">支付宝</option>
+            <option value="银行卡">银行卡</option>
+          </select>
+        </div>
+        <div>
+          <label for="bindAccountNo" class="block text-xs font-medium text-slate-600 mb-1">账号 / 卡号标识</label>
+          <input
+            id="bindAccountNo"
+            type="text"
+            required
+            maxlength="32"
+            placeholder="例如：138****5678 或 wx_lin88"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+        <div>
+          <label for="bindHolderName" class="block text-xs font-medium text-slate-600 mb-1">实名认证姓名</label>
+          <input
+            id="bindHolderName"
+            type="text"
+            required
+            maxlength="20"
+            placeholder="例如：林小明"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl cursor-pointer">
+          保存绑定信息
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+        <div class="text-xs text-slate-500">
+          当前余额：<strong id="modalRoleBalance" class="text-slate-900">¥0.00</strong>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="modalRechargeBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 cursor-pointer">充值 ¥50</button>
+          <button type="button" id="modalWithdrawBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 cursor-pointer">全额提现</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻量提示条 -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 max-w-[90vw] text-center bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"
+  ></div>
+
+  <script>
+    const STORAGE_KEY = 'errand_market_v8_state';
+
+    const TOPIC_SYNONYMS = {
+      '电子产品': ['电子产品', '手机', '耳机', '电脑', '笔记本', '平板', 'ipad', '相机', '键盘', '鼠标', '充电宝', '投影仪', '显示器', '数码', '音箱'],
+      '游戏账号': ['游戏账号', '游戏', '账号', '皮肤', '原神', '王者', 'steam', 'lol', '英雄联盟', '号', '区服'],
+      '拼车拼饭': ['拼车', '拼饭', '拼单', '高铁', '机场', '火锅', '奶茶', '外卖'],
+      '代拿快递': ['代拿快递', '快递', '菜鸟驿站', '包裹', '取件'],
+      '校园超市': ['超市', '零食', '饮料', '泡面', '纸巾', '文具']
+    };
+
+    function getDefaultState() {
+      return {
+        commissionRate: 10,
+        selectedCategory: '全部',
+        selectedStatus: '全部',
+        selectedMarketType: 'all',
+        selectedGroupType: 'all',
+        selectedShopCat: 'all',
+        taskSearch: '',
+        taskSort: 'newest',
+        marketSearch: '',
+        marketSort: 'newest',
+        groupSearch: '',
+        shopSearch: '',
+        roleView: 'all',
+        nextId: 5,
+        nextMarketId: 4,
+        nextGroupId: 3,
+        nextShopItemId: 5,
+        nextShopOrderId: 101, seq: 1000, chats: {}, selectedCoupon: '', coupons: [{code:'NEW3',name:'新人券 满¥15减¥3',min:15,off:3,used:false},{code:'FULL6',name:'满¥30减¥6',min:30,off:6,used:false}],
+        cart: {},
+        watchTopics: [
+          { name: '电子产品', enabled: true },
+          { name: '游戏账号', enabled: true },
+          { name: '拼车拼饭', enabled: false },
+          { name: '校园超市', enabled: false }
+        ],
+        notifications: [
+          {
+            id: 'NT-101',
+            topic: '电子产品',
+            eventText: '有人上架了租赁物品「高清投影仪（含桌面三脚架）」',
+            targetTab: 'market',
+            time: '今天 12:40',
+            read: false
+          }
+        ],
+        wallets: {
+          poster: {
+            balance: 150,
+            channel: '微信支付',
+            accountNo: 'wx_lin88',
+            holder: '林同学',
+            bound: true
+          },
+          runner: {
+            balance: 18,
+            channel: '支付宝',
+            accountNo: '138****5678',
+            holder: '阿强',
+            bound: true
+          }
+        },
+        tasks: [
+          {
+            id: 1,
+            category: '代拿快递',
+            isCustom: false,
+            location: '3号楼',
+            title: '菜鸟驿站代拿 2 个快递送到 3 号楼',
+            description: '一个鞋盒和一个小袋子，不重，下午 5 点前送到宿管阿姨处即可。',
+            budget: 12,
+            escrowAmount: 12,
+            finalPrice: null,
+            fee: 0,
+            runnerPayout: 0,
+            status: 'open',
+            poster: '林同学',
+            runner: null,
+            isMinePoster: true,
+            isMineRunner: false,
+            proofImage: null,
+            proofNote: '',
+            proofTime: ''
+          },
+          {
+            id: 2,
+            category: '代买跑腿',
+            isCustom: false,
+            location: '校门口',
+            title: '校门口奶茶店代买两杯冰美式',
+            description: '大杯少冰无糖，需凭小票实报实销，跑腿费另算，15 分钟内送达优先。',
+            budget: 15,
+            escrowAmount: 15,
+            finalPrice: null,
+            fee: 0,
+            runnerPayout: 0,
+            status: 'open',
+            poster: '陈雨',
+            runner: null,
+            isMinePoster: false,
+            isMineRunner: false,
+            proofImage: null,
+            proofNote: '',
+            proofTime: ''
+          },
+          {
+            id: 4,
+            category: '宠物喂养',
+            isCustom: true,
+            location: '教师公寓',
+            title: '周末上门帮忙喂猫铲屎 1 次',
+            description: '猫咪很温顺，猫粮和猫砂在阳台，需要拍照确认一次。',
+            budget: 35,
+            escrowAmount: 35,
+            finalPrice: null,
+            fee: 0,
+            runnerPayout: 0,
+            status: 'open',
+            poster: '林同学',
+            runner: null,
+            isMinePoster: true,
+            isMineRunner: false,
+            proofImage: null,
+            proofNote: '',
+            proofTime: ''
+          },
+          {
+            id: 3,
+            category: '生活互助',
+            isCustom: false,
+            location: '4号楼',
+            title: '帮忙把折叠自行车搬下 4 楼',
+            description: '一个人搬不太方便，大约 5 分钟搞定，楼下有电梯口可以直接推走。',
+            budget: 20,
+            escrowAmount: 0,
+            finalPrice: 20,
+            fee: 2,
+            runnerPayout: 18,
+            status: 'completed',
+            poster: '张明',
+            runner: '阿强 (支付宝)',
+            isMinePoster: false,
+            isMineRunner: true,
+            proofImage: null,
+            proofNote: '已搬至一楼大厅并当面确认',
+            proofTime: '今天 10:14'
+          }
+        ],
+        marketItems: [
+          {
+            id: 1,
+            type: 'resale',
+            location: '图书馆',
+            title: '95新台灯 + 收纳书架一套',
+            description: '毕业闲置转让，灯光有三档色温调节，图书馆门口自提。',
+            price: 45,
+            dailyRate: 0,
+            deposit: 0,
+            rentDays: 1,
+            escrowAmount: 0,
+            fee: 0,
+            sellerPayout: 0,
+            status: 'available',
+            seller: '学姐小周',
+            buyer: null,
+            proofImage: null,
+            proofNote: '',
+            proofTime: ''
+          },
+          {
+            id: 2,
+            type: 'rental',
+            location: '南门操场',
+            title: '双人自动速开露营帐篷 + 防潮垫',
+            description: '周末郊游必备，干净无破损，归还检查无损坏后押金全额秒退。',
+            price: 0,
+            dailyRate: 15,
+            deposit: 50,
+            rentDays: 2,
+            escrowAmount: 0,
+            fee: 0,
+            sellerPayout: 0,
+            status: 'available',
+            seller: '户外社阿强',
+            buyer: null,
+            proofImage: null,
+            proofNote: '',
+            proofTime: ''
+          },
+          {
+            id: 3,
+            type: 'rental',
+            location: '2号楼',
+            title: '高清投影仪（含桌面三脚架）',
+            description: '宿舍看电影神器，支持手机无线投屏，按天出租。',
+            price: 0,
+            dailyRate: 20,
+            deposit: 80,
+            rentDays: 1,
+            escrowAmount: 0,
+            fee: 0,
+            sellerPayout: 0,
+            status: 'available',
+            seller: '数码控小王',
+            buyer: null,
+            proofImage: null,
+            proofNote: '',
+            proofTime: ''
+          }
+        ],
+        groupOrders: [
+          {
+            id: 1,
+            type: 'carpool',
+            time: '明天 08:30',
+            title: '学校南门 → 高铁站拼车（缺 2 人）',
+            description: '已约好正规网约车，总车费约 60 元，每人平摊 20 元，南门保安亭集合。',
+            perPrice: 20,
+            maxPeople: 3,
+            joinedCount: 1,
+            escrowTotal: 0,
+            fee: 0,
+            hostPayout: 0,
+            host: '小陈',
+            status: 'open'
+          },
+          {
+            id: 2,
+            type: 'meal',
+            time: '今晚 18:00 截单',
+            title: '校外黄焖鸡/轻食沙拉拼单凑满减',
+            description: '满 50 减 15 且免配送费，人均 18 元送到 3 号楼楼下一起拿。',
+            perPrice: 18,
+            maxPeople: 4,
+            joinedCount: 2,
+            escrowTotal: 18,
+            fee: 0,
+            hostPayout: 0,
+            host: '林同学',
+            status: 'open'
+          }
+        ],
+        shopItems: [
+          { id: 1, category: '零食饮料', name: '冰镇无糖乌龙茶 500ml', price: 4.5, stock: 30 },
+          { id: 2, category: '零食饮料', name: '夜宵桶装酸辣粉 + 卤蛋', price: 8.5, stock: 18 },
+          { id: 3, category: '日用百货', name: '维达抽纸 3 包装', price: 11.0, stock: 25 },
+          { id: 4, category: '学习文具', name: '中性笔 0.5mm（6支装）', price: 9.0, stock: 40 }
+        ],
+        shopOrders: [],
+        ledger: [
+          {
+            id: 'TX-1001',
+            time: '今天 10:15',
+            type: '订单分账结算',
+            detail: '「帮忙把折叠自行车搬下 4 楼」完成：接单人阿强实得 ¥18.00，平台抽成 ¥2.00',
+            amount: 2.00,
+            flow: 'platform'
+          },
+          {
+            id: 'TX-1002',
+            time: '今天 11:30',
+            type: '下单托管冻结',
+            detail: '「校门口奶茶店代买两杯冰美式」预扣托管 ¥15.00（微信支付）',
+            amount: 15.00,
+            flow: 'escrow'
+          },
+          {
+            id: 'TX-1003',
+            time: '今天 12:05',
+            type: '下单托管冻结',
+            detail: '「菜鸟驿站代拿 2 个快递送到 3 号楼」预扣托管 ¥12.00（微信支付）',
+            amount: 12.00,
+            flow: 'escrow'
+          },
+          {
+            id: 'TX-1004',
+            time: '今天 13:20',
+            type: '自定义服务托管',
+            detail: '「周末上门帮忙喂猫铲屎 1 次」预扣托管 ¥35.00（微信支付）',
+            amount: 35.00,
+            flow: 'escrow'
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.tasks) && Array.isArray(parsed.groupOrders) && Array.isArray(parsed.shopItems)) {
+            return Object.assign(getDefaultState(), parsed);
+          }
+        }
+      } catch (e) {}
+      return getDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    let state = loadState();
+    let modalRole = 'poster';
+    let currentMainTab = 'tasks';
+    let proofDraft = { scope: null, id: null, imageData: null };
+
+    function couponDiscount(sub){const c=(state.coupons||[]).find(x=>x.code===state.selectedCoupon&&!x.used);return c&&sub>=c.min?c.off:0;}
+    function taskExtras(t){
+      let h='';
+      if(t.review){h+='<div class="mt-3 text-xs bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-amber-800"><span>'+'★'.repeat(t.review.stars)+'☆'.repeat(5-t.review.stars)+'</span> <span class="text-slate-600">'+escapeHtml(t.review.text||'未填写文字评价')+'</span></div>';}
+      const b=[];
+      if(t.status==='in_progress'){const n=((state.chats||{})[t.id]||[]).length;b.push('<button type="button" data-chat-id="'+t.id+'" class="chat-open-btn bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">💬 联系对方'+(n?' ('+n+')':'')+'</button>');}
+      if(t.status==='completed'&&!t.review){b.push('<button type="button" data-review-id="'+t.id+'" class="review-open-btn bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">⭐ 评价接单人</button>');}
+      return h+(b.length?'<div class="mt-3 flex flex-wrap gap-2">'+b.join('')+'</div>':'');
+    }
+    function formatMoney(num) {
+      return '¥' + Number(num || 0).toFixed(2);
+    }
+
+    function nowTimeStr() {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `今天 ${hh}:${mm}`;
+    }
+
+    function addLedger(type, detail, amount, flow) {
+      state.ledger.unshift({
+        id: 'TX-' + (++state.seq),
+        time: nowTimeStr(),
+        type,
+        detail,
+        amount: Number(amount) || 0,
+        flow
+      });
+    }
+
+    function checkAndPushNotification(textToMatch, eventText, targetTab) {
+      const lowerText = String(textToMatch || '').toLowerCase();
+      const matchedTopics = [];
+
+      state.watchTopics.forEach(topic => {
+        if (!topic.enabled) return;
+        const keywords = TOPIC_SYNONYMS[topic.name] || [topic.name];
+        const hit = keywords.some(kw => lowerText.includes(kw.toLowerCase()));
+        if (hit) {
+          matchedTopics.push(topic.name);
+        }
+      });
+
+      if (matchedTopics.length === 0) return false;
+
+      const primaryTopic = matchedTopics[0];
+      state.notifications.unshift({
+        id: 'NT-' + (++state.seq),
+        topic: primaryTopic,
+        eventText,
+        targetTab,
+        time: nowTimeStr(),
+        read: false
+      });
+
+      showToast(`🔔 订阅提醒 [${primaryTopic}]：${eventText}`);
+      return true;
+    }
+
+    function calcSplit(price, ratePercent) {
+      const p = Math.max(0, Number(price) || 0);
+      const fee = Math.round(p * (ratePercent / 100) * 100) / 100;
+      const payout = Math.round((p - fee) * 100) / 100;
+      return { fee, payout };
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function createSampleProofDataUrl(titleText) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 480;
+      canvas.height = 280;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#EEF2FF';
+      ctx.fillRect(0, 0, 480, 280);
+      ctx.strokeStyle = '#6366F1';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(16, 16, 448, 248);
+
+      ctx.fillStyle = '#312E81';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText('平台交付凭证 · 已拍照核验', 36, 68);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '15px sans-serif';
+      ctx.fillText('订单：' + String(titleText || '').slice(0, 22), 36, 118);
+      ctx.fillText('时间：' + nowTimeStr(), 36, 152);
+      ctx.fillText('状态：实物交接 / 送达拍照留档', 36, 186);
+
+      ctx.fillStyle = '#059669';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText('✓ 电子凭证已生成', 36, 232);
+      return canvas.toDataURL('image/png');
+    }
+
+    function renderProofBlock(item, scope) {
+      if (!item.proofImage && !item.proofNote) return '';
+      const imgHtml = item.proofImage
+        ? `<img src="${item.proofImage}" alt="交付凭证" data-lightbox-scope="${scope}" data-lightbox-id="${item.id}" class="proof-thumb w-14 h-14 object-cover rounded-lg border border-slate-200 cursor-pointer hover:opacity-90 shrink-0" />`
+        : '';
+      return `
+        <div class="mt-3 p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center gap-3">
+          ${imgHtml}
+          <div class="text-xs text-slate-700 space-y-0.5 min-w-0">
+            <div class="font-semibold text-emerald-800">已上传交付凭证 <span class="font-normal text-slate-400">(${escapeHtml(item.proofTime || '')})</span></div>
+            <p class="truncate">${escapeHtml(item.proofNote || '')}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNotificationsUI() {
+      const unreadCount = state.notifications.filter(n => !n.read).length;
+      const badge = document.getElementById('unreadNotifyBadge');
+      if (unreadCount > 0) {
+        badge.textContent = unreadCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const summaryEl = document.getElementById('activeWatchSummary');
+      const enabledTopics = state.watchTopics.filter(t => t.enabled);
+      if (enabledTopics.length === 0) {
+        summaryEl.innerHTML = '<span class="text-slate-400">暂未开启任何订阅，点击右侧设置</span>';
+      } else {
+        summaryEl.innerHTML = enabledTopics.map(t =>
+          `<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium">${escapeHtml(t.name)}</span>`
+        ).join('');
+      }
+
+      const tagListEl = document.getElementById('watchTagList');
+      tagListEl.innerHTML = state.watchTopics.map((t, idx) => `
+        <button
+          type="button"
+          data-watch-idx="${idx}"
+          class="watch-toggle-btn px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+            t.enabled
+              ? 'bg-indigo-600 text-white'
+              : 'bg-white border border-slate-300 text-slate-600 hover:bg-slate-100'
+          }"
+        >
+          ${t.enabled ? '✓ ' : '+ '}${escapeHtml(t.name)}
+        </button>
+      `).join('');
+
+      const listEl = document.getElementById('notifyList');
+      if (state.notifications.length === 0) {
+        listEl.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">暂无通知。发布或下单匹配关注词的内容时会自动出现在这里。</div>';
+      } else {
+        listEl.innerHTML = state.notifications.map(n => `
+          <div
+            data-notify-id="${escapeHtml(n.id)}"
+            data-target-tab="${escapeHtml(n.targetTab)}"
+            class="notify-item px-4 py-3 flex items-start justify-between gap-3 cursor-pointer hover:bg-slate-50 ${n.read ? 'opacity-60' : 'bg-indigo-50/30'}"
+          >
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                ${!n.read ? '<span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>' : ''}
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-100 text-indigo-700">${escapeHtml(n.topic)}</span>
+                <span class="text-[11px] text-slate-400">${escapeHtml(n.time)}</span>
+              </div>
+              <p class="text-xs text-slate-800 font-medium">${escapeHtml(n.eventText)}</p>
+            </div>
+            <span class="text-[11px] text-indigo-600 shrink-0 mt-0.5">查看 →</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderWallets() {
+      const pw = state.wallets.poster;
+      const rw = state.wallets.runner;
+
+      document.getElementById('posterBalanceDisplay').textContent = formatMoney(pw.balance);
+      document.getElementById('posterAccountText').textContent = pw.bound
+        ? `${pw.channel} · ${pw.accountNo}`
+        : '未绑定付款方式';
+      document.getElementById('posterMethodBadge').textContent = pw.bound ? '已绑定' : '未绑定';
+      document.getElementById('posterMethodBadge').className = pw.bound
+        ? 'px-2 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700'
+        : 'px-2 py-1 rounded-lg text-xs font-medium bg-rose-50 text-rose-700';
+
+      document.getElementById('runnerBalanceDisplay').textContent = formatMoney(rw.balance);
+      document.getElementById('runnerAccountText').textContent = rw.bound
+        ? `${rw.channel} · ${rw.accountNo}`
+        : '未绑定收款方式';
+      document.getElementById('runnerMethodBadge').textContent = rw.bound ? '已绑定' : '未绑定';
+      document.getElementById('runnerMethodBadge').className = rw.bound
+        ? 'px-2 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700'
+        : 'px-2 py-1 rounded-lg text-xs font-medium bg-rose-50 text-rose-700';
+
+      document.getElementById('postPaymentHint').textContent = pw.bound
+        ? `付款方式：${pw.channel} (${pw.accountNo}) · 可用余额 ${formatMoney(pw.balance)}`
+        : '请先绑定下单人付款方式后再发布任务';
+
+      const taskEscrow = state.tasks
+        .filter(t => t.status === 'open' || t.status === 'in_progress')
+        .reduce((sum, t) => sum + (t.escrowAmount || 0), 0);
+      const marketEscrow = state.marketItems
+        .filter(m => m.status === 'in_progress')
+        .reduce((sum, m) => sum + (m.escrowAmount || 0), 0);
+      const groupEscrow = state.groupOrders
+        .filter(g => g.status === 'open')
+        .reduce((sum, g) => sum + (g.escrowTotal || 0), 0);
+      const shopEscrow = state.shopOrders
+        .filter(o => o.status === 'pending')
+        .reduce((sum, o) => sum + (o.total || 0), 0);
+
+      document.getElementById('escrowTotalDisplay').textContent = formatMoney(taskEscrow + marketEscrow + groupEscrow + shopEscrow);
+    }
+
+    function renderStats() {
+      const openCount = state.tasks.filter(t => t.status === 'open').length;
+      const inProgressCount = state.tasks.filter(t => t.status === 'in_progress').length;
+      const completedCount = state.tasks.filter(t => t.status === 'completed').length;
+      const cancelledCount = state.tasks.filter(t => t.status === 'cancelled').length;
+
+      const taskRevenue = state.tasks.filter(t => t.status === 'completed').reduce((sum, t) => sum + (t.fee || 0), 0);
+      const marketRevenue = state.marketItems.filter(m => m.status === 'completed').reduce((sum, m) => sum + (m.fee || 0), 0);
+      const groupRevenue = state.groupOrders.filter(g => g.status === 'completed').reduce((sum, g) => sum + (g.fee || 0), 0);
+      const shopRevenue = state.shopOrders.filter(o => o.status === 'completed').reduce((sum, o) => sum + (o.fee || 0), 0);
+
+      document.getElementById('statOpen').textContent = openCount;
+      document.getElementById('statInProgress').textContent = inProgressCount;
+      document.getElementById('statCompleted').textContent = completedCount;
+      document.getElementById('statCancelled').textContent = cancelledCount;
+      document.getElementById('statRevenue').textContent = formatMoney(taskRevenue + marketRevenue + groupRevenue + shopRevenue);
+      document.getElementById('marketCountBadge').textContent = state.marketItems.length;
+      document.getElementById('groupCountBadge').textContent = state.groupOrders.length;
+      document.getElementById('ledgerCountBadge').textContent = state.ledger.length;
+    }
+
+    function renderRoleViewButtons() {
+      document.querySelectorAll('.role-view-btn').forEach(btn => {
+        if (btn.dataset.roleView === state.roleView) {
+          btn.className = 'role-view-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white cursor-pointer';
+        } else {
+          btn.className = 'role-view-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer';
+        }
+      });
+    }
+
+    function renderTasks() {
+      const container = document.getElementById('taskList');
+      const kw = (state.taskSearch || '').trim().toLowerCase();
+
+      let filtered = state.tasks.filter(t => {
+        const matchCat =
+          state.selectedCategory === '全部' ||
+          (state.selectedCategory === '自定义服务' ? t.isCustom : t.category === state.selectedCategory);
+        const matchStatus = state.selectedStatus === '全部' || t.status === state.selectedStatus;
+        const matchRole =
+          state.roleView === 'all' ||
+          (state.roleView === 'poster' && t.isMinePoster) ||
+          (state.roleView === 'runner' && (t.status === 'open' || t.isMineRunner));
+        const matchSearch = !kw || [t.title, t.description, t.poster, t.location, t.category]
+          .some(field => String(field || '').toLowerCase().includes(kw));
+        return matchCat && matchStatus && matchRole && matchSearch;
+      });
+
+      if (state.taskSort === 'price_desc') {
+        filtered = [...filtered].sort((a, b) => b.budget - a.budget);
+      } else if (state.taskSort === 'price_asc') {
+        filtered = [...filtered].sort((a, b) => a.budget - b.budget);
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500 text-sm">
+            没有找到匹配的任务，试试更换搜索词、视角或筛选条件。
+          </div>
+        `;
+        return;
+      }
+
+      const statusBadge = {
+        open: '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700">待接单 · 已托管</span>',
+        in_progress: '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700">进行中 · 待结算</span>',
+        completed: '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">已完成 · 已分账</span>',
+        cancelled: '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500">已取消 · 已退款</span>'
+      };
+
+      container.innerHTML = filtered.map(task => {
+        const previewSplit = calcSplit(task.budget, state.commissionRate);
+        const catClass = task.isCustom
+          ? 'px-2 py-0.5 rounded-md text-xs font-medium bg-purple-50 text-purple-700'
+          : 'px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700';
+        const catLabel = task.isCustom ? `自定义 · ${escapeHtml(task.category)}` : escapeHtml(task.category);
+        const locBadge = task.location
+          ? `<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-sky-50 text-sky-700">📍 ${escapeHtml(task.location)}</span>`
+          : '';
+
+        let actionBlock = '';
+        if (task.status === 'open') {
+          const canShowAccept = state.roleView !== 'poster';
+          const canShowCancel = state.roleView !== 'runner';
+          actionBlock = `
+            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                ${canShowAccept ? `
+                  <label for="quote-${task.id}" class="font-medium">接单报价(元):</label>
+                  <input
+                    id="quote-${task.id}"
+                    type="number"
+                    min="1"
+                    max="${task.budget}"
+                    step="0.5"
+                    value="${task.budget}"
+                    data-quote-id="${task.id}"
+                    class="quote-input w-20 rounded-lg border border-slate-300 px-2 py-1 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <span id="split-preview-${task.id}" class="text-slate-500">
+                    中介费 ${formatMoney(previewSplit.fee)} · 实得 <strong class="text-emerald-600">${formatMoney(previewSplit.payout)}</strong>
+                  </span>
+                ` : `<span class="text-slate-500">等待接单人接单（托管中 ${formatMoney(task.escrowAmount)}）</span>`}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${canShowCancel ? `
+                  <button
+                    type="button"
+                    data-cancel-id="${task.id}"
+                    class="cancel-btn bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold px-3 py-2 rounded-xl transition-colors cursor-pointer"
+                  >
+                    取消并退款
+                  </button>
+                ` : ''}
+                ${canShowAccept ? `
+                  <button
+                    type="button"
+                    data-accept-id="${task.id}"
+                    class="accept-btn bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors cursor-pointer"
+                  >
+                    绑定收款并接单
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        } else if (task.status === 'in_progress') {
+          const refundNote = task.budget > task.finalPrice
+            ? ` · 结算退回差额 ${formatMoney(task.budget - task.finalPrice)}`
+            : '';
+          actionBlock = `
+            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div class="text-xs text-slate-600">
+                接单人：<strong class="text-slate-900">${escapeHtml(task.runner)}</strong> ·
+                成交价 <strong>${formatMoney(task.finalPrice)}</strong>（中介费 ${formatMoney(task.fee)}，实得 <strong class="text-emerald-600">${formatMoney(task.runnerPayout)}</strong>${refundNote}）
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  data-proof-scope="task"
+                  data-proof-id="${task.id}"
+                  class="upload-proof-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold px-3 py-2 rounded-xl transition-colors cursor-pointer"
+                >
+                  ${task.proofNote ? '更新交付凭证' : '上传交付凭证'}
+                </button>
+                <button
+                  type="button"
+                  data-cancel-id="${task.id}"
+                  class="cancel-btn bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold px-3 py-2 rounded-xl transition-colors cursor-pointer"
+                >
+                  协商取消退款
+                </button>
+                <button
+                  type="button"
+                  data-complete-id="${task.id}"
+                  class="complete-btn bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors cursor-pointer"
+                >
+                  确认完成并自动分账
+                </button>
+              </div>
+            </div>
+          `;
+        } else if (task.status === 'completed') {
+          actionBlock = `
+            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <span>接单人：${escapeHtml(task.runner)} · 实得 <strong class="text-emerald-600">${formatMoney(task.runnerPayout)}</strong></span>
+              <span>已抽成中介费：<strong class="text-indigo-600">${formatMoney(task.fee)}</strong></span>
+            </div>
+          `;
+        } else {
+          actionBlock = `
+            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+              <span>订单已取消，托管资金 ${formatMoney(task.budget)} 已原路退回下单人钱包</span>
+            </div>
+          `;
+        }
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="${catClass}">${catLabel}</span>
+                  ${locBadge}
+                  ${statusBadge[task.status]}
+                  <span class="text-xs text-slate-400">发布人：${escapeHtml(task.poster)}</span>
+                </div>
+                <h3 class="text-base font-bold text-slate-900">${escapeHtml(task.title)}</h3>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="block text-xs text-slate-400">托管预算</span>
+                <span class="text-lg font-bold text-indigo-600">${formatMoney(task.budget)}</span>
+              </div>
+            </div>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">${escapeHtml(task.description)}</p>
+            ${renderProofBlock(task, 'task')}${taskExtras(task)}
+            ${actionBlock}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderMarket() {
+      const container = document.getElementById('marketList');
+      const kw = (state.marketSearch || '').trim().toLowerCase();
+
+      let filtered = state.marketItems.filter(item => {
+        const matchType = state.selectedMarketType === 'all' || item.type === state.selectedMarketType;
+        const matchSearch = !kw || [item.title, item.description, item.seller, item.location]
+          .some(field => String(field || '').toLowerCase().includes(kw));
+        return matchType && matchSearch;
+      });
+
+      const getSortPrice = (m) => m.type === 'resale' ? m.price : m.dailyRate;
+      if (state.marketSort === 'price_desc') {
+        filtered = [...filtered].sort((a, b) => getSortPrice(b) - getSortPrice(a));
+      } else if (state.marketSort === 'price_asc') {
+        filtered = [...filtered].sort((a, b) => getSortPrice(a) - getSortPrice(b));
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500 text-sm">
+            没有找到匹配的二手或租赁物品，试试更换搜索词或筛选条件。
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const isResale = item.type === 'resale';
+        const typeBadge = isResale
+          ? '<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-orange-50 text-orange-700">二手转卖</span>'
+          : '<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-teal-50 text-teal-700">物品租赁</span>';
+        const locBadge = item.location
+          ? `<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-sky-50 text-sky-700">📍 ${escapeHtml(item.location)}</span>`
+          : '';
+
+        const statusMap = {
+          available: isResale
+            ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700">在售中</span>'
+            : '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700">可租用</span>',
+          in_progress: isResale
+            ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700">待收货 · 已托管</span>'
+            : '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700">租赁中 · 含押金托管</span>',
+          completed: isResale
+            ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">已成交 · 已分账</span>'
+            : '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">已归还 · 押金已退</span>'
+        };
+
+        let priceDisplay = '';
+        if (isResale) {
+          priceDisplay = `<span class="block text-xs text-slate-400">一口价</span><span class="text-lg font-bold text-indigo-600">${formatMoney(item.price)}</span>`;
+        } else {
+          priceDisplay = `<span class="block text-xs text-slate-400">租金 / 押金</span><span class="text-base font-bold text-teal-700">${formatMoney(item.dailyRate)}<span class="text-xs font-normal">/天</span></span><span class="block text-xs text-slate-500">押金 ${formatMoney(item.deposit)}</span>`;
+        }
+
+        let footerHtml = '';
+        if (item.status === 'available') {
+          if (isResale) {
+            const split = calcSplit(item.price, state.commissionRate);
+            footerHtml = `
+              <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <span class="text-xs text-slate-500">平台中介费 ${formatMoney(split.fee)} · 卖家实得 <strong class="text-emerald-600">${formatMoney(split.payout)}</strong></span>
+                <button type="button" data-buy-id="${item.id}" class="mkt-buy-btn bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors cursor-pointer">
+                  付款购买（托管 ${formatMoney(item.price)}）
+                </button>
+              </div>
+            `;
+          } else {
+            const totalRent = item.dailyRate * item.rentDays;
+            const totalEscrow = totalRent + item.deposit;
+            const split = calcSplit(totalRent, state.commissionRate);
+            footerHtml = `
+              <div class="mt-4 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                  <label for="rent-days-${item.id}" class="font-medium">租期(天):</label>
+                  <input
+                    id="rent-days-${item.id}"
+                    type="number"
+                    min="1"
+                    max="30"
+                    value="${item.rentDays}"
+                    data-rent-id="${item.id}"
+                    class="rent-days-input w-16 rounded-lg border border-slate-300 px-2 py-1 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <span id="rent-preview-${item.id}" class="text-slate-500">
+                    租金 ${formatMoney(totalRent)}（抽成 ${formatMoney(split.fee)}）+ 押金 ${formatMoney(item.deposit)} = 托管 <strong class="text-indigo-600">${formatMoney(totalEscrow)}</strong>
+                  </span>
+                </div>
+                <button type="button" data-rent-btn-id="${item.id}" class="mkt-rent-btn shrink-0 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors cursor-pointer">
+                  付款租用
+                </button>
+              </div>
+            `;
+          }
+        } else if (item.status === 'in_progress') {
+          const actionLabel = isResale ? '确认收货并打款' : '确认归还并退押金';
+          const infoText = isResale
+            ? `买家：<strong>${escapeHtml(item.buyer)}</strong> · 托管中 ${formatMoney(item.escrowAmount)}`
+            : `租客：<strong>${escapeHtml(item.buyer)}</strong> · 租期 ${item.rentDays} 天 · 托管总额 ${formatMoney(item.escrowAmount)}（含可退押金 ${formatMoney(item.deposit)}）`;
+          footerHtml = `
+            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div class="text-xs text-slate-600">${infoText}</div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" data-proof-scope="market" data-proof-id="${item.id}" class="upload-proof-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold px-3 py-2 rounded-xl transition-colors cursor-pointer">
+                  ${item.proofNote ? '更新凭证' : '上传交接/归还凭证'}
+                </button>
+                <button type="button" data-mkt-cancel-id="${item.id}" class="mkt-cancel-btn bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold px-3 py-2 rounded-xl transition-colors cursor-pointer">
+                  取消并退款
+                </button>
+                <button type="button" data-mkt-settle-id="${item.id}" class="mkt-settle-btn bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors cursor-pointer">
+                  ${actionLabel}
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          footerHtml = `
+            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <span>${isResale ? '买家' : '租客'}：${escapeHtml(item.buyer)} · 卖家/出租方实得 <strong class="text-emerald-600">${formatMoney(item.sellerPayout)}</strong>${!isResale ? ` · 押金 ${formatMoney(item.deposit)} 已退回` : ''}</span>
+              <span>已抽成中介费：<strong class="text-indigo-600">${formatMoney(item.fee)}</strong></span>
+            </div>
+          `;
+        }
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  ${typeBadge}
+                  ${locBadge}
+                  ${statusMap[item.status]}
+                  <span class="text-xs text-slate-400">发布方：${escapeHtml(item.seller)}</span>
+                </div>
+                <h3 class="text-base font-bold text-slate-900">${escapeHtml(item.title)}</h3>
+              </div>
+              <div class="text-right shrink-0">
+                ${priceDisplay}
+              </div>
+            </div>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">${escapeHtml(item.description)}</p>
+            ${renderProofBlock(item, 'market')}
+            ${footerHtml}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderGroups() {
+      const container = document.getElementById('groupList');
+      const kw = (state.groupSearch || '').trim().toLowerCase();
+
+      const filtered = state.groupOrders.filter(g => {
+        const matchType = state.selectedGroupType === 'all' || g.type === state.selectedGroupType;
+        const matchSearch = !kw || [g.title, g.description, g.time, g.host]
+          .some(f => String(f || '').toLowerCase().includes(kw));
+        return matchType && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500 text-sm">
+            暂无拼车或拼饭团，可以在左侧发起一个。
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(g => {
+        const isCarpool = g.type === 'carpool';
+        const typeBadge = isCarpool
+          ? '<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-700">拼车出行</span>'
+          : '<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-rose-50 text-rose-700">拼饭拼单</span>';
+        const statusBadge = {
+          open: '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700">拼团中</span>',
+          completed: '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">已成团 · 已分账</span>',
+          cancelled: '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500">已取消 · 已退款</span>'
+        }[g.status];
+
+        const pct = Math.min(100, Math.round((g.joinedCount / g.maxPeople) * 100));
+        const isFull = g.joinedCount >= g.maxPeople;
+
+        let footerHtml = '';
+        if (g.status === 'open') {
+          footerHtml = `
+            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div class="text-xs text-slate-500">
+                已托管团费：<strong class="text-slate-900">${formatMoney(g.escrowTotal)}</strong>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                ${g.escrowTotal > 0 ? `
+                  <button type="button" data-grp-cancel-id="${g.id}" class="grp-cancel-btn bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">
+                    取消并退回
+                  </button>
+                  <button type="button" data-grp-settle-id="${g.id}" class="grp-settle-btn bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer">
+                    确认成团分账
+                  </button>
+                ` : ''}
+                ${!isFull ? `
+                  <button type="button" data-grp-join-id="${g.id}" class="grp-join-btn bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer">
+                    ${isCarpool ? '立即上车' : '参与拼饭'}（付 ${formatMoney(g.perPrice)}）
+                  </button>
+                ` : '<span class="text-xs font-semibold text-emerald-600 px-2">人数已满</span>'}
+              </div>
+            </div>
+          `;
+        } else if (g.status === 'completed') {
+          footerHtml = `
+            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <span>发起人实得：<strong class="text-emerald-600">${formatMoney(g.hostPayout)}</strong></span>
+              <span>已抽成中介费：<strong class="text-indigo-600">${formatMoney(g.fee)}</strong></span>
+            </div>
+          `;
+        } else {
+          footerHtml = `
+            <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-400">
+              拼单已取消，已付款成员的托管资金已原路退回钱包
+            </div>
+          `;
+        }
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  ${typeBadge}
+                  <span class="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700">🕒 ${escapeHtml(g.time)}</span>
+                  ${statusBadge}
+                  <span class="text-xs text-slate-400">发起人：${escapeHtml(g.host)}</span>
+                </div>
+                <h3 class="text-base font-bold text-slate-900">${escapeHtml(g.title)}</h3>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="block text-xs text-slate-400">每人摊分</span>
+                <span class="text-lg font-bold text-indigo-600">${formatMoney(g.perPrice)}</span>
+              </div>
+            </div>
+            <p class="text-sm text-slate-600 mt-2">${escapeHtml(g.description)}</p>
+            <div class="mt-3 space-y-1">
+              <div class="flex items-center justify-between text-xs text-slate-500">
+                <span>拼团进度</span>
+                <span><strong>${g.joinedCount}</strong> / ${g.maxPeople} 人</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-indigo-600 rounded-full transition-all" style="width: ${pct}%"></div>
+              </div>
+            </div>
+            ${footerHtml}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderShop() {
+      const grid = document.getElementById('shopGrid');
+      const kw = (state.shopSearch || '').trim().toLowerCase();
+
+      const filtered = state.shopItems.filter(item => {
+        const matchCat = state.selectedShopCat === 'all' || item.category === state.selectedShopCat;
+        const matchKw = !kw || item.name.toLowerCase().includes(kw) || item.category.toLowerCase().includes(kw);
+        return matchCat && matchKw;
+      });
+
+      grid.innerHTML = filtered.map(item => {
+        const qty = state.cart[item.id] || 0;
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-600">${escapeHtml(item.category)}</span>
+                <span class="text-xs text-slate-400">库存 ${item.stock}</span>
+              </div>
+              <h4 class="text-sm font-bold text-slate-900 mt-1.5">${escapeHtml(item.name)}</h4>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+              <span class="text-base font-bold text-indigo-600">${formatMoney(item.price)}</span>
+              <div class="flex items-center gap-2">
+                ${qty > 0 ? `
+                  <button type="button" data-cart-dec="${item.id}" class="cart-dec-btn w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-bold cursor-pointer">-</button>
+                  <span class="text-xs font-bold w-4 text-center">${qty}</span>
+                ` : ''}
+                <button type="button" data-cart-inc="${item.id}" class="cart-inc-btn px-2.5 h-7 rounded-lg bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold cursor-pointer">
+                  ${qty > 0 ? '+' : '+ 加入'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 计算购物车汇总
+      let totalCount = 0;
+      let subtotal = 0;
+      Object.keys(state.cart).forEach(idStr => {
+        const qty = state.cart[idStr] || 0;
+        const item = state.shopItems.find(x => x.id === Number(idStr));
+        if (item && qty > 0) {
+          totalCount += qty;
+          subtotal += item.price * qty;
+        }
+      });
+      subtotal = Math.round(subtotal * 100) / 100;
+      const deliveryFee = subtotal === 0 ? 0 : (subtotal >= 20 ? 0 : 2);
+      const grandTotal = Math.max(0, Math.round((subtotal + deliveryFee - couponDiscount(subtotal)) * 100) / 100);
+
+      document.getElementById('shopCartSummary').textContent = totalCount === 0
+        ? '已选 0 件 · 满 ¥20 免配送费'
+        : `已选 ${totalCount} 件 · 商品 ${formatMoney(subtotal)} + 配送费 ${formatMoney(deliveryFee)}${deliveryFee === 0 ? ' (已免)' : ''}`;
+      document.getElementById('shopCheckoutBtn').textContent = `下单付款（${formatMoney(grandTotal)}）`;
+
+      // 超市订单记录
+      const ordersWrap = document.getElementById('shopOrdersWrap');
+      if (state.shopOrders.length === 0) {
+        ordersWrap.innerHTML = '';
+      } else {
+        ordersWrap.innerHTML = `
+          <div class="text-xs font-bold text-slate-700 pt-2">校园超市订单记录</div>
+          ${state.shopOrders.map(o => `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full text-xs font-medium ${o.status === 'pending' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}">
+                    ${o.status === 'pending' ? '配送中 · 已托管' : '已送达 · 已分账'}
+                  </span>
+                  <span class="text-xs text-slate-400">${escapeHtml(o.time)} · 📍 ${escapeHtml(o.address)}</span>
+                </div>
+                <p class="text-xs text-slate-700 font-medium">${escapeHtml(o.summary)}</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-sm font-bold text-indigo-600">${formatMoney(o.total)}</span>
+                ${o.status === 'pending' ? `
+                  <button type="button" data-shop-settle-id="${o.id}" class="shop-settle-btn bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer">
+                    确认收达分账
+                  </button>
+                ` : `<span class="text-xs text-slate-400">抽成 ${formatMoney(o.fee)}</span>`}
+              </div>
+            </div>
+          `).join('')}
+        `;
+      }
+    }
+
+    function renderLedger() {
+      const container = document.getElementById('ledgerList');
+      if (state.ledger.length === 0) {
+        container.innerHTML = '<div class="p-8 text-center text-sm text-slate-500">暂无资金流水记录</div>';
+        return;
+      }
+
+      const flowBadge = {
+        escrow: '<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-700">担保托管</span>',
+        platform: '<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-indigo-50 text-indigo-700">分账抽成</span>',
+        refund: '<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-rose-50 text-rose-700">原路退回</span>',
+        recharge: '<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-blue-50 text-blue-700">钱包充值</span>',
+        withdraw: '<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700">提现到账</span>'
+      };
+
+      container.innerHTML = state.ledger.map(item => `
+        <div class="px-5 py-3.5 flex items-start justify-between gap-4 hover:bg-slate-50">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              ${flowBadge[item.flow] || ''}
+              <span class="text-sm font-semibold text-slate-900">${escapeHtml(item.type)}</span>
+              <span class="text-xs text-slate-400">${escapeHtml(item.id)} · ${escapeHtml(item.time)}</span>
+            </div>
+            <p class="text-xs text-slate-600">${escapeHtml(item.detail)}</p>
+          </div>
+          <span class="text-sm font-bold text-slate-900 shrink-0">${formatMoney(item.amount)}</span>
+        </div>
+      `).join('');
+    }
+
+    function switchMainTab(tab) {
+      currentMainTab = tab;
+      const views = {
+        tasks: document.getElementById('tasksView'),
+        market: document.getElementById('marketView'),
+        group: document.getElementById('groupView'),
+        shop: document.getElementById('shopView'),
+        ledger: document.getElementById('ledgerView')
+      };
+      const btns = {
+        tasks: document.getElementById('tabTasksBtn'),
+        market: document.getElementById('tabMarketBtn'),
+        group: document.getElementById('tabGroupBtn'),
+        shop: document.getElementById('tabShopBtn'),
+        ledger: document.getElementById('tabLedgerBtn')
+      };
+
+      Object.keys(views).forEach(k => {
+        if (k === tab) {
+          views[k].classList.remove('hidden');
+          btns[k].className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer';
+        } else {
+          views[k].classList.add('hidden');
+          btns[k].className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer';
+        }
+      });
+
+      const forms = {
+        postTaskSection: tab === 'tasks' || tab === 'ledger',
+        postMarketSection: tab === 'market',
+        postGroupSection: tab === 'group',
+        postShopSection: tab === 'shop'
+      };
+      Object.keys(forms).forEach(fid => {
+        if (forms[fid]) {
+          document.getElementById(fid).classList.remove('hidden');
+        } else {
+          document.getElementById(fid).classList.add('hidden');
+        }
+      });
+    }
+
+    function renderAll() {
+      document.getElementById('commissionInput').value = state.commissionRate;
+      document.getElementById('commissionValue').textContent = state.commissionRate + '%';
+      document.getElementById('taskSearchInput').value = state.taskSearch || '';
+      document.getElementById('taskSortSelect').value = state.taskSort || 'newest';
+      document.getElementById('marketSearchInput').value = state.marketSearch || '';
+      document.getElementById('marketSortSelect').value = state.marketSort || 'newest';
+      document.getElementById('groupSearchInput').value = state.groupSearch || '';
+      document.getElementById('shopSearchInput').value = state.shopSearch || '';
+
+      renderWallets();
+      renderStats();
+      renderRoleViewButtons();
+      renderTasks();
+      renderMarket();
+      renderGroups();
+      renderShop();
+      renderLedger();
+      renderNotificationsUI();
+      saveState();
+    }
+
+    function openWalletModal(role) {
+      modalRole = role || 'poster';
+      syncModalUI();
+      document.getElementById('walletModal').classList.remove('hidden');
+    }
+
+    function closeWalletModal() {
+      document.getElementById('walletModal').classList.add('hidden');
+    }
+
+    function syncModalUI() {
+      const posterBtn = document.getElementById('modalRolePosterBtn');
+      const runnerBtn = document.getElementById('modalRoleRunnerBtn');
+      if (modalRole === 'poster') {
+        posterBtn.className = 'py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs cursor-pointer';
+        runnerBtn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer';
+      } else {
+        runnerBtn.className = 'py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs cursor-pointer';
+        posterBtn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer';
+      }
+
+      const w = state.wallets[modalRole];
+      document.getElementById('bindChannel').value = w.channel;
+      document.getElementById('bindAccountNo').value = w.accountNo;
+      document.getElementById('bindHolderName').value = w.holder;
+      document.getElementById('modalRoleBalance').textContent = formatMoney(w.balance);
+    }
+
+    function openNotifyModal() {
+      renderNotificationsUI();
+      document.getElementById('notifyModal').classList.remove('hidden');
+    }
+
+    function closeNotifyModal() {
+      document.getElementById('notifyModal').classList.add('hidden');
+    }
+
+    function openProofModal(scope, id) {
+      const list = scope === 'task' ? state.tasks : state.marketItems;
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      proofDraft = { scope, id, imageData: item.proofImage || null };
+      document.getElementById('proofTargetTitle').textContent = item.title;
+      document.getElementById('proofNoteInput').value = item.proofNote || '';
+      document.getElementById('proofFileInput').value = '';
+
+      const wrap = document.getElementById('proofDraftPreviewWrap');
+      const img = document.getElementById('proofDraftPreviewImg');
+      if (proofDraft.imageData) {
+        img.src = proofDraft.imageData;
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+      }
+      document.getElementById('proofModal').classList.remove('hidden');
+    }
+
+    function closeProofModal() {
+      document.getElementById('proofModal').classList.add('hidden');
+    }
+
+    document.getElementById('closeProofModalBtn').addEventListener('click', closeProofModal);
+    document.getElementById('closeLightboxBtn').addEventListener('click', () => {
+      document.getElementById('proofLightbox').classList.add('hidden');
+    });
+
+    document.getElementById('proofFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const imgObj = new Image();
+        imgObj.onload = () => {
+          const maxW = 600;
+          const scale = Math.min(1, maxW / imgObj.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(imgObj.width * scale);
+          canvas.height = Math.round(imgObj.height * scale);
+          canvas.getContext('2d').drawImage(imgObj, 0, 0, canvas.width, canvas.height);
+          proofDraft.imageData = canvas.toDataURL('image/jpeg', 0.8);
+          document.getElementById('proofDraftPreviewImg').src = proofDraft.imageData;
+          document.getElementById('proofDraftPreviewWrap').classList.remove('hidden');
+        };
+        imgObj.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('useSampleProofBtn').addEventListener('click', () => {
+      const title = document.getElementById('proofTargetTitle').textContent;
+      proofDraft.imageData = createSampleProofDataUrl(title);
+      document.getElementById('proofDraftPreviewImg').src = proofDraft.imageData;
+      document.getElementById('proofDraftPreviewWrap').classList.remove('hidden');
+      if (!document.getElementById('proofNoteInput').value.trim()) {
+        document.getElementById('proofNoteInput').value = '实物已送达/交接完成，照片已拍照留档';
+      }
+    });
+
+    document.getElementById('proofForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const note = document.getElementById('proofNoteInput').value.trim();
+      if (!note) {
+        showToast('请填写交付说明');
+        return;
+      }
+      const list = proofDraft.scope === 'task' ? state.tasks : state.marketItems;
+      const item = list.find(x => x.id === proofDraft.id);
+      if (!item) return;
+
+      item.proofImage = proofDraft.imageData;
+      item.proofNote = note;
+      item.proofTime = nowTimeStr();
+
+      closeProofModal();
+      renderAll();
+      showToast('交付凭证已上传，下单人可核验后结算');
+    });
+
+    document.addEventListener('click', (e) => {
+      const uploadBtn = e.target.closest('.upload-proof-btn');
+      if (uploadBtn) {
+        openProofModal(uploadBtn.dataset.proofScope, Number(uploadBtn.dataset.proofId));
+        return;
+      }
+      const thumb = e.target.closest('.proof-thumb');
+      if (thumb) {
+        const scope = thumb.dataset.lightboxScope;
+        const id = Number(thumb.dataset.lightboxId);
+        const list = scope === 'task' ? state.tasks : state.marketItems;
+        const item = list.find(x => x.id === id);
+        if (!item || !item.proofImage) return;
+        document.getElementById('lightboxImg').src = item.proofImage;
+        document.getElementById('lightboxNote').textContent = `说明：${item.proofNote}（${item.proofTime}）`;
+        document.getElementById('proofLightbox').classList.remove('hidden');
+      }
+    });
+
+    // 搜索与排序事件
+    document.getElementById('taskSearchInput').addEventListener('input', (e) => {
+      state.taskSearch = e.target.value;
+      renderTasks();
+      saveState();
+    });
+    document.getElementById('taskSortSelect').addEventListener('change', (e) => {
+      state.taskSort = e.target.value;
+      renderTasks();
+      saveState();
+    });
+    document.getElementById('marketSearchInput').addEventListener('input', (e) => {
+      state.marketSearch = e.target.value;
+      renderMarket();
+      saveState();
+    });
+    document.getElementById('marketSortSelect').addEventListener('change', (e) => {
+      state.marketSort = e.target.value;
+      renderMarket();
+      saveState();
+    });
+    document.getElementById('groupSearchInput').addEventListener('input', (e) => {
+      state.groupSearch = e.target.value;
+      renderGroups();
+      saveState();
+    });
+    document.getElementById('shopSearchInput').addEventListener('input', (e) => {
+      state.shopSearch = e.target.value;
+      renderShop();
+      saveState();
+    });
+
+    // 通知中心交互
+    document.getElementById('openNotifyBtn').addEventListener('click', openNotifyModal);
+    document.getElementById('inlineManageWatchBtn').addEventListener('click', openNotifyModal);
+    document.getElementById('closeNotifyModalBtn').addEventListener('click', closeNotifyModal);
+
+    document.getElementById('watchTagList').addEventListener('click', (e) => {
+      const btn = e.target.closest('.watch-toggle-btn');
+      if (!btn) return;
+      const idx = Number(btn.dataset.watchIdx);
+      if (state.watchTopics[idx]) {
+        state.watchTopics[idx].enabled = !state.watchTopics[idx].enabled;
+        renderNotificationsUI();
+        saveState();
+      }
+    });
+
+    document.getElementById('addWatchForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('newWatchInput');
+      const name = input.value.trim();
+      if (!name) return;
+      const existing = state.watchTopics.find(t => t.name === name);
+      if (existing) {
+        existing.enabled = true;
+      } else {
+        state.watchTopics.push({ name, enabled: true });
+      }
+      input.value = '';
+      renderNotificationsUI();
+      saveState();
+      showToast(`已关注话题「${name}」`);
+    });
+
+    document.getElementById('markAllReadBtn').addEventListener('click', () => {
+      state.notifications.forEach(n => { n.read = true; });
+      renderNotificationsUI();
+      saveState();
+    });
+
+    document.getElementById('clearNotifyBtn').addEventListener('click', () => {
+      state.notifications = [];
+      renderNotificationsUI();
+      saveState();
+    });
+
+    document.getElementById('notifyList').addEventListener('click', (e) => {
+      const item = e.target.closest('.notify-item');
+      if (!item) return;
+      const id = item.dataset.notifyId;
+      const targetTab = item.dataset.targetTab || 'tasks';
+      const notif = state.notifications.find(n => n.id === id);
+      if (notif) notif.read = true;
+      renderNotificationsUI();
+      saveState();
+      closeNotifyModal();
+      switchMainTab(targetTab);
+    });
+
+    // 自定义任意服务切换显示
+    document.getElementById('taskCategory').addEventListener('change', (e) => {
+      const wrap = document.getElementById('customCategoryWrap');
+      const input = document.getElementById('customCategoryInput');
+      if (e.target.value === '自定义任意服务') {
+        wrap.classList.remove('hidden');
+        input.required = true;
+        input.focus();
+      } else {
+        wrap.classList.add('hidden');
+        input.required = false;
+      }
+    });
+
+    // 二手/租赁表单模式切换
+    document.getElementById('marketType').addEventListener('change', (e) => {
+      const isResale = e.target.value === 'resale';
+      const resaleWrap = document.getElementById('resalePriceWrap');
+      const rentalWrap = document.getElementById('rentalPriceWrap');
+      const priceInput = document.getElementById('marketPrice');
+      const dailyInput = document.getElementById('marketDailyRate');
+      const depositInput = document.getElementById('marketDeposit');
+
+      if (isResale) {
+        resaleWrap.classList.remove('hidden');
+        rentalWrap.classList.add('hidden');
+        priceInput.required = true;
+        dailyInput.required = false;
+        depositInput.required = false;
+      } else {
+        resaleWrap.classList.add('hidden');
+        rentalWrap.classList.remove('hidden');
+        priceInput.required = false;
+        dailyInput.required = true;
+        depositInput.required = true;
+      }
+    });
+
+    // 费率滑块
+    document.getElementById('commissionInput').addEventListener('input', (e) => {
+      state.commissionRate = Number(e.target.value);
+      document.getElementById('commissionValue').textContent = state.commissionRate + '%';
+      renderTasks();
+      renderMarket();
+      saveState();
+    });
+
+    // 发布跑腿需求表单
+    document.getElementById('postForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pw = state.wallets.poster;
+      if (!pw.bound) {
+        showToast('请先绑定下单人付款方式');
+        openWalletModal('poster');
+        return;
+      }
+
+      const rawCategory = document.getElementById('taskCategory').value;
+      const isCustom = rawCategory === '自定义任意服务';
+      const customName = document.getElementById('customCategoryInput').value.trim();
+      const category = isCustom ? customName : rawCategory;
+      const location = document.getElementById('taskLocation').value.trim();
+      const title = document.getElementById('taskTitle').value.trim();
+      const description = document.getElementById('taskDesc').value.trim();
+      const budget = Number(document.getElementById('taskBudget').value);
+      const poster = document.getElementById('taskPoster').value.trim();
+
+      if (isCustom && !customName) {
+        showToast('请填写自定义服务名称');
+        return;
+      }
+      if (!title || !description || !poster || !location || !(budget > 0)) {
+        showToast('请完整填写需求信息、区域和有效预算');
+        return;
+      }
+      if (pw.balance < budget) {
+        showToast(`下单人余额不足（当前 ${formatMoney(pw.balance)}），请先充值`);
+        openWalletModal('poster');
+        return;
+      }
+
+      pw.balance = Math.round((pw.balance - budget) * 100) / 100;
+      state.tasks.unshift({
+        id: state.nextId++,
+        category,
+        isCustom,
+        location,
+        title,
+        description,
+        budget,
+        escrowAmount: budget,
+        finalPrice: null,
+        fee: 0,
+        runnerPayout: 0,
+        status: 'open',
+        poster,
+        runner: null,
+        isMinePoster: true,
+        isMineRunner: false,
+        proofImage: null,
+        proofNote: '',
+        proofTime: ''
+      });
+
+      addLedger(
+        isCustom ? '自定义服务托管' : '下单托管冻结',
+        `[${category} · ${location}] 「${title}」预扣 ${formatMoney(budget)}（${pw.channel}）进入平台担保池`,
+        budget,
+        'escrow'
+      );
+
+      const notified = checkAndPushNotification(
+        `${category} ${location} ${title} ${description}`,
+        `新需求发布：「${title}」（${location} · ${formatMoney(budget)}）`,
+        'tasks'
+      );
+
+      e.target.reset();
+      document.getElementById('customCategoryWrap').classList.add('hidden');
+      document.getElementById('customCategoryInput').required = false;
+      renderAll();
+      if (!notified) {
+        showToast(`已预扣托管 ${formatMoney(budget)}，需求发布成功`);
+      }
+    });
+
+    // 上架二手/租赁物品表单
+    document.getElementById('marketForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const type = document.getElementById('marketType').value;
+      const location = document.getElementById('marketLocation').value.trim();
+      const title = document.getElementById('marketTitle').value.trim();
+      const description = document.getElementById('marketDesc').value.trim();
+      const seller = document.getElementById('marketSeller').value.trim();
+
+      if (!title || !description || !seller || !location) {
+        showToast('请填写完整的物品信息和区域');
+        return;
+      }
+
+      let priceLabel = '';
+      if (type === 'resale') {
+        const price = Number(document.getElementById('marketPrice').value);
+        if (!(price > 0)) {
+          showToast('请输入有效的转卖售价');
+          return;
+        }
+        priceLabel = `售价 ${formatMoney(price)}`;
+        state.marketItems.unshift({
+          id: state.nextMarketId++,
+          type: 'resale',
+          location,
+          title,
+          description,
+          price,
+          dailyRate: 0,
+          deposit: 0,
+          rentDays: 1,
+          escrowAmount: 0,
+          fee: 0,
+          sellerPayout: 0,
+          status: 'available',
+          seller,
+          buyer: null,
+          proofImage: null,
+          proofNote: '',
+          proofTime: ''
+        });
+      } else {
+        const dailyRate = Number(document.getElementById('marketDailyRate').value);
+        const deposit = Number(document.getElementById('marketDeposit').value);
+        if (!(dailyRate > 0) || deposit < 0) {
+          showToast('请输入有效的日租金和押金');
+          return;
+        }
+        priceLabel = `${formatMoney(dailyRate)}/天`;
+        state.marketItems.unshift({
+          id: state.nextMarketId++,
+          type: 'rental',
+          location,
+          title,
+          description,
+          price: 0,
+          dailyRate,
+          deposit,
+          rentDays: 1,
+          escrowAmount: 0,
+          fee: 0,
+          sellerPayout: 0,
+          status: 'available',
+          seller,
+          buyer: null,
+          proofImage: null,
+          proofNote: '',
+          proofTime: ''
+        });
+      }
+
+      const notified = checkAndPushNotification(
+        `${location} ${title} ${description}`,
+        `新${type === 'resale' ? '二手转卖' : '租赁'}上架：「${title}」（${location} · ${priceLabel}）`,
+        'market'
+      );
+
+      e.target.reset();
+      document.getElementById('marketType').value = 'resale';
+      document.getElementById('resalePriceWrap').classList.remove('hidden');
+      document.getElementById('rentalPriceWrap').classList.add('hidden');
+      renderAll();
+      if (!notified) {
+        showToast('物品已上架到二手与租赁市场');
+      }
+    });
+
+    // 发布拼车拼饭表单
+    document.getElementById('groupForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const type = document.getElementById('groupType').value;
+      const time = document.getElementById('groupTime').value.trim();
+      const title = document.getElementById('groupTitle').value.trim();
+      const description = document.getElementById('groupDesc').value.trim();
+      const perPrice = Number(document.getElementById('groupPerPrice').value);
+      const maxPeople = Number(document.getElementById('groupMaxPeople').value);
+      const host = document.getElementById('groupHost').value.trim();
+
+      if (!time || !title || !description || !host || !(perPrice > 0) || !(maxPeople >= 2)) {
+        showToast('请完整填写拼车/拼饭信息');
+        return;
+      }
+
+      state.groupOrders.unshift({
+        id: state.nextGroupId++,
+        type,
+        time,
+        title,
+        description,
+        perPrice,
+        maxPeople,
+        joinedCount: 1,
+        escrowTotal: 0,
+        fee: 0,
+        hostPayout: 0,
+        host,
+        status: 'open'
+      });
+
+      const notified = checkAndPushNotification(
+        `${type === 'carpool' ? '拼车' : '拼饭'} ${title} ${description}`,
+        `新${type === 'carpool' ? '拼车' : '拼饭'}发起：「${title}」（每人 ${formatMoney(perPrice)}）`,
+        'group'
+      );
+
+      e.target.reset();
+      document.getElementById('groupMaxPeople').value = 3;
+      renderAll();
+      if (!notified) {
+        showToast('拼车/拼饭团已发布');
+      }
+    });
+
+    // 校园超市上架表单
+    document.getElementById('shopAddForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const category = document.getElementById('shopItemCat').value;
+      const name = document.getElementById('shopItemName').value.trim();
+      const price = Number(document.getElementById('shopItemPrice').value);
+      const stock = Math.floor(Number(document.getElementById('shopItemStock').value));
+      if (!name || !(price > 0) || !(stock > 0)) {
+        showToast('请填写有效的商品名称、单价和库存');
+        return;
+      }
+
+      state.shopItems.unshift({
+        id: state.nextShopItemId++,
+        category,
+        name,
+        price,
+        stock
+      });
+
+      const notified = checkAndPushNotification(
+        `校园超市 ${category} ${name}`,
+        `校园超市上新：「${name}」（${formatMoney(price)}）`,
+        'shop'
+      );
+
+      e.target.reset();
+      document.getElementById('shopItemStock').value = 20;
+      renderAll();
+      if (!notified) {
+        showToast(`商品「${name}」已上架到校园超市`);
+      }
+    });
+
+    // 视角与分类筛选
+    document.getElementById('roleViewGroup').addEventListener('click', (e) => {
+      const btn = e.target.closest('.role-view-btn');
+      if (!btn) return;
+      state.roleView = btn.dataset.roleView;
+      renderRoleViewButtons();
+      renderTasks();
+      saveState();
+    });
+
+    document.getElementById('categoryFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-cat');
+      if (!btn) return;
+      state.selectedCategory = btn.dataset.category;
+      document.querySelectorAll('.filter-cat').forEach(b => {
+        b.className = b.dataset.category === state.selectedCategory
+          ? 'filter-cat px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white cursor-pointer'
+          : 'filter-cat px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer';
+      });
+      renderTasks();
+      saveState();
+    });
+
+    document.getElementById('statusFilter').addEventListener('change', (e) => {
+      state.selectedStatus = e.target.value;
+      renderTasks();
+      saveState();
+    });
+
+    document.getElementById('marketTypeFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-mkt');
+      if (!btn) return;
+      state.selectedMarketType = btn.dataset.marketType;
+      document.querySelectorAll('.filter-mkt').forEach(b => {
+        b.className = b.dataset.marketType === state.selectedMarketType
+          ? 'filter-mkt px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white cursor-pointer'
+          : 'filter-mkt px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer';
+      });
+      renderMarket();
+      saveState();
+    });
+
+    document.getElementById('groupTypeFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-grp');
+      if (!btn) return;
+      state.selectedGroupType = btn.dataset.groupType;
+      document.querySelectorAll('.filter-grp').forEach(b => {
+        b.className = b.dataset.groupType === state.selectedGroupType
+          ? 'filter-grp px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white cursor-pointer'
+          : 'filter-grp px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer';
+      });
+      renderGroups();
+      saveState();
+    });
+
+    document.getElementById('shopCatFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-shop');
+      if (!btn) return;
+      state.selectedShopCat = btn.dataset.shopCat;
+      document.querySelectorAll('.filter-shop').forEach(b => {
+        b.className = b.dataset.shopCat === state.selectedShopCat
+          ? 'filter-shop px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white cursor-pointer'
+          : 'filter-shop px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer';
+      });
+      renderShop();
+      saveState();
+    });
+
+    // 跑腿任务交互
+    document.getElementById('taskList').addEventListener('input', (e) => {
+      if (!e.target.classList.contains('quote-input')) return;
+      const id = Number(e.target.dataset.quoteId);
+      const val = Number(e.target.value);
+      const previewEl = document.getElementById('split-preview-' + id);
+      if (!previewEl) return;
+      const { fee, payout } = calcSplit(val, state.commissionRate);
+      previewEl.innerHTML = `中介费 ${formatMoney(fee)} · 实得 <strong class="text-emerald-600">${formatMoney(payout)}</strong>`;
+    });
+
+    document.getElementById('taskList').addEventListener('click', (e) => {
+      const acceptBtn = e.target.closest('.accept-btn');
+      if (acceptBtn) {
+        const rw = state.wallets.runner;
+        if (!rw.bound) {
+          showToast('接单前请先绑定收款方式');
+          openWalletModal('runner');
+          return;
+        }
+        const id = Number(acceptBtn.dataset.acceptId);
+        const task = state.tasks.find(t => t.id === id);
+        const quoteInput = document.getElementById('quote-' + id);
+        const quoteVal = Number(quoteInput ? quoteInput.value : task.budget);
+
+        if (!task || !(quoteVal > 0)) {
+          showToast('请输入大于 0 的有效报价');
+          return;
+        }
+        if (quoteVal > task.budget) {
+          showToast(`报价不能超过已托管预算 ${formatMoney(task.budget)}`);
+          return;
+        }
+
+        const { fee, payout } = calcSplit(quoteVal, state.commissionRate);
+        task.finalPrice = quoteVal;
+        task.fee = fee;
+        task.runnerPayout = payout;
+        task.runner = `${rw.holder} (${rw.channel})`;
+        task.isMineRunner = true;
+        task.status = 'in_progress';
+
+        const notified = checkAndPushNotification(
+          `${task.category} ${task.title} ${task.description}`,
+          `有人接单了：「${task.title}」按 ${formatMoney(quoteVal)} 成交`,
+          'tasks'
+        );
+        renderAll();
+        if (!notified) showToast(`接单成功！完成后将结算至 ${rw.channel} (${rw.accountNo})`);
+        return;
+      }
+
+      const completeBtn = e.target.closest('.complete-btn');
+      if (completeBtn) {
+        const id = Number(completeBtn.dataset.completeId);
+        const task = state.tasks.find(t => t.id === id);
+        if (!task) return;
+
+        const refund = Math.max(0, Math.round((task.escrowAmount - task.finalPrice) * 100) / 100);
+        state.wallets.runner.balance = Math.round((state.wallets.runner.balance + task.runnerPayout) * 100) / 100;
+        if (refund > 0) {
+          state.wallets.poster.balance = Math.round((state.wallets.poster.balance + refund) * 100) / 100;
+        }
+        task.escrowAmount = 0;
+        task.status = 'completed';
+
+        const refundText = refund > 0 ? `，退回下单人差额 ${formatMoney(refund)}` : '';
+        addLedger('订单分账结算', `「${task.title}」完成：接单人实得 ${formatMoney(task.runnerPayout)}，平台抽成 ${formatMoney(task.fee)}${refundText}`, task.fee, 'platform');
+        renderAll();
+        showToast(`已自动分账：接单人到账 ${formatMoney(task.runnerPayout)}，平台抽成 ${formatMoney(task.fee)}`);
+        return;
+      }
+
+      const cancelBtn = e.target.closest('.cancel-btn');
+      if (cancelBtn) {
+        const id = Number(cancelBtn.dataset.cancelId);
+        const task = state.tasks.find(t => t.id === id);
+        if (!task || (task.status !== 'open' && task.status !== 'in_progress')) return;
+        const refundAmt = task.escrowAmount || task.budget;
+        state.wallets.poster.balance = Math.round((state.wallets.poster.balance + refundAmt) * 100) / 100;
+        task.escrowAmount = 0;
+        task.status = 'cancelled';
+        addLedger('取消订单原路退款', `「${task.title}」已取消，托管资金 ${formatMoney(refundAmt)} 已退回下单人付款钱包`, refundAmt, 'refund');
+        renderAll();
+        showToast(`订单已取消，${formatMoney(refundAmt)} 已原路退回下单人钱包`);
+      }
+    });
+
+    // 二手租赁交互
+    document.getElementById('marketList').addEventListener('input', (e) => {
+      if (!e.target.classList.contains('rent-days-input')) return;
+      const id = Number(e.target.dataset.rentId);
+      const item = state.marketItems.find(m => m.id === id);
+      if (!item) return;
+      const days = Math.max(1, Math.min(30, Math.floor(Number(e.target.value) || 1)));
+      item.rentDays = days;
+      const totalRent = item.dailyRate * days;
+      const totalEscrow = totalRent + item.deposit;
+      const split = calcSplit(totalRent, state.commissionRate);
+      const previewEl = document.getElementById('rent-preview-' + id);
+      if (previewEl) {
+        previewEl.innerHTML = `租金 ${formatMoney(totalRent)}（抽成 ${formatMoney(split.fee)}）+ 押金 ${formatMoney(item.deposit)} = 托管 <strong class="text-indigo-600">${formatMoney(totalEscrow)}</strong>`;
+      }
+    });
+
+    document.getElementById('marketList').addEventListener('click', (e) => {
+      const pw = state.wallets.poster;
+      const rw = state.wallets.runner;
+
+      const buyBtn = e.target.closest('.mkt-buy-btn');
+      if (buyBtn) {
+        if (!pw.bound) { showToast('请先绑定买家付款方式'); openWalletModal('poster'); return; }
+        const id = Number(buyBtn.dataset.buyId);
+        const item = state.marketItems.find(m => m.id === id);
+        if (!item || item.status !== 'available') return;
+        if (pw.balance < item.price) { showToast(`买家余额不足（需 ${formatMoney(item.price)}），请先充值`); openWalletModal('poster'); return; }
+
+        pw.balance = Math.round((pw.balance - item.price) * 100) / 100;
+        item.escrowAmount = item.price;
+        item.buyer = `${pw.holder} (${pw.channel})`;
+        item.status = 'in_progress';
+        addLedger('二手购买托管', `购买「${item.title}」付款 ${formatMoney(item.price)} 进入平台托管`, item.price, 'escrow');
+        const notified = checkAndPushNotification(`${item.title} ${item.description}`, `有人下单购买了「${item.title}」（${formatMoney(item.price)}）`, 'market');
+        renderAll();
+        if (!notified) showToast(`已付款 ${formatMoney(item.price)} 至平台托管，等待确认收货`);
+        return;
+      }
+
+      const rentBtn = e.target.closest('.mkt-rent-btn');
+      if (rentBtn) {
+        if (!pw.bound) { showToast('请先绑定租客付款方式'); openWalletModal('poster'); return; }
+        const id = Number(rentBtn.dataset.rentBtnId);
+        const item = state.marketItems.find(m => m.id === id);
+        if (!item || item.status !== 'available') return;
+
+        const daysInput = document.getElementById('rent-days-' + id);
+        const days = Math.max(1, Math.min(30, Math.floor(Number(daysInput ? daysInput.value : item.rentDays) || 1)));
+        item.rentDays = days;
+        const totalRent = item.dailyRate * days;
+        const totalEscrow = totalRent + item.deposit;
+
+        if (pw.balance < totalEscrow) { showToast(`余额不足（需租金+押金共 ${formatMoney(totalEscrow)}），请先充值`); openWalletModal('poster'); return; }
+
+        pw.balance = Math.round((pw.balance - totalEscrow) * 100) / 100;
+        item.escrowAmount = totalEscrow;
+        item.buyer = `${pw.holder} (${pw.channel})`;
+        item.status = 'in_progress';
+        addLedger('租赁租金与押金托管', `租用「${item.title}」${days} 天：预扣租金 ${formatMoney(totalRent)} + 押金 ${formatMoney(item.deposit)}`, totalEscrow, 'escrow');
+        const notified = checkAndPushNotification(`${item.title} ${item.description}`, `有人下单租用了「${item.title}」${days} 天`, 'market');
+        renderAll();
+        if (!notified) showToast(`已托管 ${formatMoney(totalEscrow)}，归还后押金自动退回`);
+        return;
+      }
+
+      const settleBtn = e.target.closest('.mkt-settle-btn');
+      if (settleBtn) {
+        const id = Number(settleBtn.dataset.mktSettleId);
+        const item = state.marketItems.find(m => m.id === id);
+        if (!item || item.status !== 'in_progress') return;
+        if (!rw.bound) { showToast('卖家/出租方尚未绑定收款账户'); openWalletModal('runner'); return; }
+
+        if (item.type === 'resale') {
+          const { fee, payout } = calcSplit(item.price, state.commissionRate);
+          item.fee = fee;
+          item.sellerPayout = payout;
+          item.escrowAmount = 0;
+          item.status = 'completed';
+          rw.balance = Math.round((rw.balance + payout) * 100) / 100;
+          addLedger('二手交易分账', `「${item.title}」确认收货：卖家实得 ${formatMoney(payout)}，平台抽成 ${formatMoney(fee)}`, fee, 'platform');
+          renderAll();
+          showToast(`交易完成！卖家到账 ${formatMoney(payout)}，平台抽成 ${formatMoney(fee)}`);
+        } else {
+          const totalRent = item.dailyRate * item.rentDays;
+          const { fee, payout } = calcSplit(totalRent, state.commissionRate);
+          item.fee = fee;
+          item.sellerPayout = payout;
+          item.escrowAmount = 0;
+          item.status = 'completed';
+          rw.balance = Math.round((rw.balance + payout) * 100) / 100;
+          pw.balance = Math.round((pw.balance + item.deposit) * 100) / 100;
+          addLedger('租赁归还分账', `「${item.title}」已归还：出租方实得租金 ${formatMoney(payout)}，平台抽成 ${formatMoney(fee)}`, fee, 'platform');
+          if (item.deposit > 0) {
+            addLedger('租赁押金退回', `「${item.title}」押金 ${formatMoney(item.deposit)} 已全额退回租客付款钱包`, item.deposit, 'refund');
+          }
+          renderAll();
+          showToast(`归还结算完成！押金 ${formatMoney(item.deposit)} 已退回，租金抽成 ${formatMoney(fee)}`);
+        }
+        return;
+      }
+
+      const mktCancelBtn = e.target.closest('.mkt-cancel-btn');
+      if (mktCancelBtn) {
+        const id = Number(mktCancelBtn.dataset.mktCancelId);
+        const item = state.marketItems.find(m => m.id === id);
+        if (!item || item.status !== 'in_progress') return;
+        const refundAmt = item.escrowAmount;
+        pw.balance = Math.round((pw.balance + refundAmt) * 100) / 100;
+        item.escrowAmount = 0;
+        item.buyer = null;
+        item.status = 'available';
+        addLedger('二手/租赁取消退款', `「${item.title}」已取消交易，托管资金 ${formatMoney(refundAmt)} 已原路退回买家钱包`, refundAmt, 'refund');
+        renderAll();
+        showToast(`已取消交易，${formatMoney(refundAmt)} 原路退回钱包`);
+      }
+    });
+
+    // 拼车拼饭交互
+    document.getElementById('groupList').addEventListener('click', (e) => {
+      const pw = state.wallets.poster;
+      const rw = state.wallets.runner;
+
+      const joinBtn = e.target.closest('.grp-join-btn');
+      if (joinBtn) {
+        if (!pw.bound) { showToast('请先绑定付款方式'); openWalletModal('poster'); return; }
+        const id = Number(joinBtn.dataset.grpJoinId);
+        const g = state.groupOrders.find(x => x.id === id);
+        if (!g || g.status !== 'open' || g.joinedCount >= g.maxPeople) return;
+        if (pw.balance < g.perPrice) { showToast(`余额不足（需 ${formatMoney(g.perPrice)}），请先充值`); openWalletModal('poster'); return; }
+
+        pw.balance = Math.round((pw.balance - g.perPrice) * 100) / 100;
+        g.joinedCount += 1;
+        g.escrowTotal = Math.round((g.escrowTotal + g.perPrice) * 100) / 100;
+        addLedger('拼车拼饭托管', `参与「${g.title}」预付 ${formatMoney(g.perPrice)} 进入平台托管`, g.perPrice, 'escrow');
+        renderAll();
+        showToast(`参与成功！已托管 ${formatMoney(g.perPrice)}`);
+        return;
+      }
+
+      const settleBtn = e.target.closest('.grp-settle-btn');
+      if (settleBtn) {
+        const id = Number(settleBtn.dataset.grpSettleId);
+        const g = state.groupOrders.find(x => x.id === id);
+        if (!g || g.status !== 'open' || g.escrowTotal <= 0) return;
+        if (!rw.bound) { showToast('发起人尚未绑定收款账户'); openWalletModal('runner'); return; }
+
+        const { fee, payout } = calcSplit(g.escrowTotal, state.commissionRate);
+        g.fee = fee;
+        g.hostPayout = payout;
+        g.escrowTotal = 0;
+        g.status = 'completed';
+        rw.balance = Math.round((rw.balance + payout) * 100) / 100;
+        addLedger('拼车拼饭成团分账', `「${g.title}」成团结算：发起人实得 ${formatMoney(payout)}，平台抽成 ${formatMoney(fee)}`, fee, 'platform');
+        renderAll();
+        showToast(`已成团分账！发起人到账 ${formatMoney(payout)}，平台抽成 ${formatMoney(fee)}`);
+        return;
+      }
+
+      const cancelBtn = e.target.closest('.grp-cancel-btn');
+      if (cancelBtn) {
+        const id = Number(cancelBtn.dataset.grpCancelId);
+        const g = state.groupOrders.find(x => x.id === id);
+        if (!g || g.status !== 'open') return;
+        const refundAmt = g.escrowTotal;
+        pw.balance = Math.round((pw.balance + refundAmt) * 100) / 100;
+        g.escrowTotal = 0;
+        g.status = 'cancelled';
+        if (refundAmt > 0) {
+          addLedger('拼单取消原路退款', `「${g.title}」取消，托管团费 ${formatMoney(refundAmt)} 已退回钱包`, refundAmt, 'refund');
+        }
+        renderAll();
+        showToast(`拼单已取消，${formatMoney(refundAmt)} 已退回钱包`);
+      }
+    });
+
+    // 校园超市购物车与下单交互
+    document.getElementById('shopGrid').addEventListener('click', (e) => {
+      const incBtn = e.target.closest('.cart-inc-btn');
+      if (incBtn) {
+        const id = Number(incBtn.dataset.cartInc);
+        const item = state.shopItems.find(x => x.id === id);
+        if (!item) return;
+        const cur = state.cart[id] || 0;
+        if (cur >= item.stock) { showToast('已达当前商品最大库存'); return; }
+        state.cart[id] = cur + 1;
+        renderShop();
+        saveState();
+        return;
+      }
+      const decBtn = e.target.closest('.cart-dec-btn');
+      if (decBtn) {
+        const id = Number(decBtn.dataset.cartDec);
+        const cur = state.cart[id] || 0;
+        if (cur <= 1) delete state.cart[id];
+        else state.cart[id] = cur - 1;
+        renderShop();
+        saveState();
+      }
+    });
+
+    document.getElementById('shopCheckoutBtn').addEventListener('click', () => {
+      const pw = state.wallets.poster;
+      if (!pw.bound) { showToast('请先绑定付款方式'); openWalletModal('poster'); return; }
+
+      const address = document.getElementById('shopAddressInput').value.trim();
+      const lines = [];
+      let subtotal = 0;
+      Object.keys(state.cart).forEach(idStr => {
+        const qty = state.cart[idStr] || 0;
+        const item = state.shopItems.find(x => x.id === Number(idStr));
+        if (item && qty > 0) {
+          lines.push(`${item.name}×${qty}`);
+          subtotal += item.price * qty;
+        }
+      });
+
+      if (lines.length === 0) { showToast('请先将商品加入购物车'); return; }
+      if (!address) { showToast('请填写收货楼栋/寝室'); return; }
+
+      subtotal = Math.round(subtotal * 100) / 100;
+      const deliveryFee = subtotal >= 20 ? 0 : 2;
+      const discount = couponDiscount(subtotal); const total = Math.max(0, Math.round((subtotal + deliveryFee - discount) * 100) / 100);
+
+      if (pw.balance < total) { showToast(`余额不足（需 ${formatMoney(total)}），请先充值`); openWalletModal('poster'); return; }
+
+      // 扣库存与扣款托管
+      Object.keys(state.cart).forEach(idStr => {
+        const qty = state.cart[idStr] || 0;
+        const item = state.shopItems.find(x => x.id === Number(idStr));
+        if (item && qty > 0) item.stock = Math.max(0, item.stock - qty);
+      });
+      pw.balance = Math.round((pw.balance - total) * 100) / 100;
+      const cartSnapshot = Object.assign({}, state.cart); state.cart = {}; if (discount > 0) { const cp = state.coupons.find(x => x.code === state.selectedCoupon); if (cp) cp.used = true; state.selectedCoupon = ''; }
+
+      const summary = lines.join('、') + (deliveryFee > 0 ? `（含配送费 ¥${deliveryFee}）` : '（免配送费）');
+      state.shopOrders.unshift({
+        id: state.nextShopOrderId++,
+        time: nowTimeStr(),
+        address,
+        summary, total, fee: 0, status: 'pending', items: cartSnapshot
+      });
+
+      addLedger('校园超市下单托管', `超市下单「${summary}」送往 ${address}，托管 ${formatMoney(total)}`, total, 'escrow');
+      checkAndPushNotification(`校园超市 ${summary}`, `校园超市新订单：「${summary}」（${address}）`, 'shop');
+
+      document.getElementById('shopAddressInput').value = '';
+      renderAll();
+      showToast(`下单成功！已托管 ${formatMoney(total)}，等待送达确认`);
+    });
+
+    document.getElementById('shopOrdersWrap').addEventListener('click', (e) => {
+      const btn = e.target.closest('.shop-settle-btn');
+      if (!btn) return;
+      const rw = state.wallets.runner;
+      if (!rw.bound) { showToast('店主/配送员尚未绑定收款账户'); openWalletModal('runner'); return; }
+      const id = Number(btn.dataset.shopSettleId);
+      const order = state.shopOrders.find(o => o.id === id);
+      if (!order || order.status !== 'pending') return;
+
+      const { fee, payout } = calcSplit(order.total, state.commissionRate);
+      order.fee = fee;
+      order.status = 'completed';
+      rw.balance = Math.round((rw.balance + payout) * 100) / 100;
+      addLedger('校园超市分账结算', `超市订单 #${order.id} 送达：店主实得 ${formatMoney(payout)}，平台抽成 ${formatMoney(fee)}`, fee, 'platform');
+      renderAll();
+      showToast(`已确认送达！店主到账 ${formatMoney(payout)}，平台抽成 ${formatMoney(fee)}`);
+    });
+
+    // Tab 切换
+    document.getElementById('tabTasksBtn').addEventListener('click', () => switchMainTab('tasks'));
+    document.getElementById('tabMarketBtn').addEventListener('click', () => switchMainTab('market'));
+    document.getElementById('tabGroupBtn').addEventListener('click', () => switchMainTab('group'));
+    document.getElementById('tabShopBtn').addEventListener('click', () => switchMainTab('shop'));
+    document.getElementById('tabLedgerBtn').addEventListener('click', () => switchMainTab('ledger'));
+
+    // 快捷充值 / 提现 / 弹窗
+    document.getElementById('quickRechargeBtn').addEventListener('click', () => {
+      state.wallets.poster.balance = Math.round((state.wallets.poster.balance + 50) * 100) / 100;
+      addLedger('下单人充值', `通过 ${state.wallets.poster.channel} 充值 ¥50.00`, 50, 'recharge');
+      renderAll();
+      showToast('下单人/买家钱包已充值 ¥50.00');
+    });
+
+    document.getElementById('quickWithdrawBtn').addEventListener('click', () => {
+      const rw = state.wallets.runner;
+      if (!rw.bound) { showToast('请先绑定收款方式'); openWalletModal('runner'); return; }
+      if (rw.balance <= 0) { showToast('当前可提现余额为 ¥0.00'); return; }
+      const amt = rw.balance;
+      rw.balance = 0;
+      addLedger('接单人/卖家提现', `提现 ${formatMoney(amt)} 至 ${rw.channel} (${rw.accountNo})`, amt, 'withdraw');
+      renderAll();
+      showToast(`已提现 ${formatMoney(amt)} 至 ${rw.channel}`);
+    });
+
+    document.getElementById('openWalletModalBtn').addEventListener('click', () => openWalletModal('poster'));
+    document.getElementById('closeWalletModalBtn').addEventListener('click', closeWalletModal);
+
+    document.querySelectorAll('.open-bind-btn').forEach(btn => {
+      btn.addEventListener('click', () => openWalletModal(btn.dataset.bindRole));
+    });
+
+    document.getElementById('modalRolePosterBtn').addEventListener('click', () => { modalRole = 'poster'; syncModalUI(); });
+    document.getElementById('modalRoleRunnerBtn').addEventListener('click', () => { modalRole = 'runner'; syncModalUI(); });
+
+    document.getElementById('bindAccountForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const channel = document.getElementById('bindChannel').value;
+      const accountNo = document.getElementById('bindAccountNo').value.trim();
+      const holder = document.getElementById('bindHolderName').value.trim();
+      if (!accountNo || !holder) { showToast('请填写完整的账号和姓名'); return; }
+
+      state.wallets[modalRole].channel = channel;
+      state.wallets[modalRole].accountNo = accountNo;
+      state.wallets[modalRole].holder = holder;
+      state.wallets[modalRole].bound = true;
+
+      renderAll();
+      syncModalUI();
+      closeWalletModal();
+      showToast(`${modalRole === 'poster' ? '付款方式' : '收款方式'}已更新为 ${channel}`);
+    });
+
+    document.getElementById('modalRechargeBtn').addEventListener('click', () => {
+      state.wallets[modalRole].balance = Math.round((state.wallets[modalRole].balance + 50) * 100) / 100;
+      addLedger(`${modalRole === 'poster' ? '下单人/买家' : '接单人/卖家'}充值`, `通过 ${state.wallets[modalRole].channel} 充值 ¥50.00`, 50, 'recharge');
+      renderAll();
+      syncModalUI();
+      showToast('已充值 ¥50.00');
+    });
+
+    document.getElementById('modalWithdrawBtn').addEventListener('click', () => {
+      const w = state.wallets[modalRole];
+      if (!w.bound || w.balance <= 0) { showToast('暂无可提现余额或未绑定账户'); return; }
+      const amt = w.balance;
+      w.balance = 0;
+      addLedger(`${modalRole === 'poster' ? '下单人/买家' : '接单人/卖家'}提现`, `提现 ${formatMoney(amt)} 至 ${w.channel} (${w.accountNo})`, amt, 'withdraw');
+      renderAll();
+      syncModalUI();
+      showToast(`已提现 ${formatMoney(amt)}`);
+    });
+
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      state = getDefaultState();
+      renderAll();
+      showToast('已恢复初始演示数据');
+    });
+
+    renderAll();
+  </script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const modal=(id,inner)=>'<div id="'+id+'" class="hidden fixed inset-0 z-40 bg-slate-900/50 flex items-end sm:items-center justify-center sm:p-4"><div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-4 shadow-xl flex flex-col gap-3 max-h-[90vh]" style="padding-bottom:max(1rem,env(safe-area-inset-bottom))">'+inner+'</div></div>';
+const head=(t,id,sub)=>'<div class="flex items-center justify-between"><div class="min-w-0"><h3 class="text-base font-bold text-slate-900">'+t+'</h3>'+sub+'</div><button type="button" data-close-modal="'+id+'" class="text-slate-400 text-lg font-bold px-2 cursor-pointer">✕</button></div>';
+const quick=['我到了','已经取到了','稍等几分钟','麻烦确认下地址'];
+document.body.insertAdjacentHTML('beforeend',
+ modal('chatModal',head('订单沟通','chatModal','<p id="chatTitle" class="text-xs text-slate-500 truncate"></p>')+
+ '<div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl text-xs font-semibold"><button type="button" data-chat-role="poster" class="chat-role-btn py-1.5 rounded-lg cursor-pointer">我是下单人</button><button type="button" data-chat-role="runner" class="chat-role-btn py-1.5 rounded-lg cursor-pointer">我是接单人</button></div>'+
+ '<div id="chatMsgs" class="flex-1 overflow-y-auto min-h-[160px] space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50"></div>'+
+ '<div class="flex flex-wrap gap-1.5">'+quick.map(q=>'<button type="button" class="chat-quick px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs cursor-pointer">'+q+'</button>').join('')+'</div>'+
+ '<form id="chatForm" class="flex gap-2"><input id="chatInput" maxlength="80" autocomplete="off" placeholder="输入消息..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"/><button class="bg-indigo-600 text-white text-sm font-semibold px-4 rounded-xl cursor-pointer">发送</button></form>')+
+ modal('reviewModal',head('评价接单人','reviewModal','<p class="text-xs text-slate-500">服务已完成，给个评价吧</p>')+
+ '<div id="starRow" class="flex justify-center gap-1"></div><textarea id="reviewText" rows="3" maxlength="100" placeholder="说说体验（选填）" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea><button id="reviewSubmit" type="button" class="bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold py-2.5 rounded-xl cursor-pointer">提交评价</button>'));
+let chatId=null,chatRole='poster',revId=null,stars=5;
+const show=id=>$(id).classList.remove('hidden'),hide=id=>$(id).classList.add('hidden');
+function drawChat(){
+  const t=state.tasks.find(x=>x.id===chatId);if(!t)return;
+  $('chatTitle').textContent=t.title;
+  document.querySelectorAll('.chat-role-btn').forEach(b=>{b.className='chat-role-btn py-1.5 rounded-lg cursor-pointer '+(b.dataset.chatRole===chatRole?'bg-white text-slate-900 shadow-sm':'text-slate-600');});
+  const ms=(state.chats||{})[chatId]||[];
+  $('chatMsgs').innerHTML=ms.length?ms.map(m=>{const me=m.from===chatRole;return '<div class="flex '+(me?'justify-end':'justify-start')+'"><div class="max-w-[80%] rounded-2xl px-3 py-1.5 text-xs '+(me?'bg-indigo-600 text-white':'bg-white border border-slate-200 text-slate-800')+'"><div>'+escapeHtml(m.text)+'</div><div class="text-[10px] opacity-60 mt-0.5">'+(m.from==='poster'?'下单人':'接单人')+' · '+escapeHtml(m.time)+'</div></div></div>';}).join(''):'<p class="text-xs text-slate-400 text-center py-8">还没有消息，打个招呼吧</p>';
+  $('chatMsgs').scrollTop=1e6;
+}
+function send(text){text=String(text).trim();if(!text)return;state.chats=state.chats||{};(state.chats[chatId]=state.chats[chatId]||[]).push({from:chatRole,text,time:nowTimeStr()});saveState();drawChat();renderTasks();}
+function drawStars(){$('starRow').innerHTML=[1,2,3,4,5].map(n=>'<button type="button" data-star="'+n+'" class="text-4xl cursor-pointer '+(n<=stars?'text-amber-400':'text-slate-300')+'">★</button>').join('');}
+$('chatForm').addEventListener('submit',e=>{e.preventDefault();send($('chatInput').value);$('chatInput').value='';});
+$('reviewSubmit').addEventListener('click',()=>{const t=state.tasks.find(x=>x.id===revId);if(!t)return;t.review={stars,text:$('reviewText').value.trim(),time:nowTimeStr()};hide('reviewModal');renderAll();showToast('评价已提交，感谢反馈');});
+document.addEventListener('click',e=>{
+  const g=s=>e.target.closest(s);let el;
+  if(el=g('.chat-open-btn')){chatId=Number(el.dataset.chatId);show('chatModal');drawChat();return;}
+  if(el=g('[data-chat-role]')){chatRole=el.dataset.chatRole;drawChat();return;}
+  if(el=g('.chat-quick')){send(el.textContent);return;}
+  if(el=g('.review-open-btn')){revId=Number(el.dataset.reviewId);stars=5;drawStars();$('reviewText').value='';show('reviewModal');return;}
+  if(el=g('[data-star]')){stars=Number(el.dataset.star);drawStars();return;}
+  if(el=g('[data-close-modal]')){hide(el.dataset.closeModal);return;}
+  if(el=g('.shop-cancel-btn')){
+    const i=state.shopOrders.findIndex(o=>o.id===Number(el.dataset.id));if(i<0)return;const o=state.shopOrders[i];if(o.status!=='pending')return;
+    Object.keys(o.items||{}).forEach(k=>{const it=state.shopItems.find(x=>x.id===Number(k));if(it)it.stock+=o.items[k];});
+    const pw=state.wallets.poster;pw.balance=Math.round((pw.balance+o.total)*100)/100;state.shopOrders.splice(i,1);
+    addLedger('超市订单取消退款','超市订单 #'+o.id+' 已取消，'+formatMoney(o.total)+' 已退回买家钱包，库存已恢复',o.total,'refund');
+    renderAll();showToast('订单已取消，'+formatMoney(o.total)+' 已退回钱包');
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')['chatModal','reviewModal','proofModal','proofLightbox','notifyModal','walletModal'].forEach(hide);});
+$('shopCartSummary').parentElement.insertAdjacentHTML('afterend','<div class="flex items-center gap-2 text-xs"><label for="couponSelect" class="font-medium text-slate-600 shrink-0">🎫 优惠券</label><select id="couponSelect" class="flex-1 rounded-xl border border-slate-300 px-2.5 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select></div>');
+$('couponSelect').addEventListener('change',e=>{state.selectedCoupon=e.target.value;renderShop();saveState();});
+const _rs=renderShop;
+renderShop=function(){
+  _rs();
+  const sel=$('couponSelect');
+  sel.innerHTML='<option value="">不使用优惠券</option>'+(state.coupons||[]).filter(c=>!c.used).map(c=>'<option value="'+c.code+'"'+(c.code===state.selectedCoupon?' selected':'')+'>'+c.name+'</option>').join('');
+  let sub=0;Object.keys(state.cart).forEach(k=>{const it=state.shopItems.find(x=>x.id===Number(k));if(it)sub+=it.price*state.cart[k];});
+  const d=couponDiscount(sub),s=$('shopCartSummary');
+  if(d>0)s.textContent+=' · 优惠券 -'+formatMoney(d);
+  else if(state.selectedCoupon&&sub>0)s.textContent+=' · 未达优惠券门槛';
+  document.querySelectorAll('.shop-settle-btn').forEach(b=>b.insertAdjacentHTML('beforebegin','<button type="button" data-id="'+b.dataset.shopSettleId+'" class="shop-cancel-btn bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">取消并退款</button>'));
+};
+renderAll();
+})();
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id),E=escapeHtml,nid=()=>++state.seq;
+const vis=(k,id,n)=>!(state.hiddenItems||[]).includes(k+":"+id)&&!(state.blocked||[]).includes(n);
+const BCATS=['麻将','唱歌','桌游剧本杀','运动','自习','其他'];
+const BEMO={'麻将':'🀄','唱歌':'🎤','桌游剧本杀':'🎲','运动':'🏀','自习':'📚','其他':'✨'};
+const FBOARDS=['综合闲聊','学习交流','失物招领','表白墙','求助问答'];
+const inp='w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500';
+const lab='block text-xs font-medium text-slate-600 mb-1';
+const fld=(l,h)=>'<div><label class="'+lab+'">'+l+'</label>'+h+'</div>';
+const opts=a=>a.map(x=>'<option value="'+x+'">'+x+'</option>').join('');
+const card='bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5';
+const empty=t=>'<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500 text-sm">'+t+'</div>';
+let bq='',fq='';const openCmt=new Set();
+Object.assign(TOPIC_SYNONYMS,{'找搭子':['搭子','麻将','唱歌','ktv','桌游','剧本杀'],'校园论坛':['论坛','树洞','失物','求助','表白']});
+function ensure(){
+  if(!state.buddies)state.buddies=[
+    {id:901,cat:'麻将',title:'周五晚上三缺一，宿舍活动室',note:'纯娱乐，不涉及赌博，饮料自带，场地费 AA。',time:'周五 19:30',place:'3号楼活动室',max:4,joined:1,host:'老周',status:'open',mine:false,me:false},
+    {id:902,cat:'唱歌',title:'周六下午 KTV 欢唱，缺 2 人',note:'校外钱柜附近，包厢费 AA，预计人均 30 元。',time:'周六 15:00',place:'校门口集合',max:6,joined:4,host:'小林',status:'open',mine:false,me:false}];
+  if(!state.posts)state.posts=[
+    {id:911,board:'失物招领',title:'捡到一张校园卡',content:'在图书馆二楼自习区捡到，请到图书馆服务台认领。',author:'匿名同学',time:'今天 09:20',likes:3,liked:false,comments:[]},
+    {id:912,board:'求助问答',title:'高数期末怎么复习？',content:'重点章节有哪些？有没有往年题可以参考？',author:'大一新生',time:'今天 08:40',likes:5,liked:false,comments:[{author:'学姐小周',text:'先把课后题做两遍，再刷往年题。',time:'今天 10:05'}]}];
+  state.buddyCat=state.buddyCat||'全部';state.forumBoard=state.forumBoard||'全部';state.forumSort=state.forumSort||'new';
+  ['找搭子','校园论坛'].forEach(n=>{if(!state.watchTopics.some(t=>t.name===n))state.watchTopics.push({name:n,enabled:false});});
+}
+// ---------- 结构：首页 / 搭子 / 论坛 视图与表单 ----------
+const SV=[['生活服务',[['🏃','跑腿代办','代拿快递、代买、各类互助','tasks'],['🏪','校园超市','零食日用送到寝室','shop']]],
+ ['闲置交易',[['🛍️','二手转卖','闲置好物低价出','market','resale'],['🔑','物品租赁','按天租用，押金可退','market','rental']]],
+ ['出行与吃饭',[['🚗','拼车出行','一起打车分摊车费','group','carpool'],['🍱','拼饭拼单','凑满减，人均更省','group','meal']]],
+ ['社交娱乐',[['🀄','找搭子','麻将、唱K、桌游、运动','buddy'],['💬','校园论坛','树洞、求助、失物招领','forum']]],
+ ['我的',[['🧾','我的订单','我发布和参与的都在这','mine'],['💡','意见建议','提交想法，站长决定是否采纳','suggest'],['💰','资金流水','托管、退款、分账记录','ledger']]]];
+$('tasksView').insertAdjacentHTML('beforebegin','<div id="homeView" class="space-y-5"><div><h2 class="text-lg font-bold text-slate-900">你需要什么服务？</h2><p class="text-xs text-slate-500 mt-0.5">每项服务单独一个页面，点进去只看这一类</p></div>'+
+ SV.map(g=>'<div class="space-y-2"><div class="text-xs font-bold text-slate-500">'+g[0]+'</div><div class="grid grid-cols-2 gap-3">'+g[1].map(s=>'<button type="button" data-svc="'+s[3]+'" data-pre="'+(s[4]||'')+'" class="'+card.replace('sm:p-5','')+' text-left hover:border-indigo-400 active:bg-slate-50 cursor-pointer"><div class="text-2xl">'+s[0]+'</div><div class="text-sm font-bold text-slate-900 mt-1">'+s[1]+'</div><div class="text-xs text-slate-500 mt-0.5">'+s[2]+'</div></button>').join('')+'</div></div>').join('')+'</div>');
+$('ledgerView').insertAdjacentHTML('beforebegin',
+ '<div id="mineView" class="hidden space-y-4"></div><div id="suggestView" class="hidden space-y-4"></div><div id="buddyView" class="hidden space-y-4"><div class="'+card+' space-y-3"><input id="buddySearchInput" type="search" placeholder="搜索活动、地点或发起人..." class="'+inp+'"/><div id="buddyFilters" class="flex flex-wrap gap-1.5"></div><p class="text-xs text-slate-400">线下见面请注意人身安全；本板块不托管资金，费用当面 AA，严禁赌博。</p></div><div id="buddyList" class="space-y-3"></div></div>'+
+ '<div id="forumView" class="hidden space-y-4"><div class="'+card+' space-y-3"><div class="flex gap-2"><input id="forumSearchInput" type="search" placeholder="搜索帖子标题或内容..." class="'+inp+'"/><select id="forumSortSelect" class="rounded-xl border border-slate-300 px-2.5 text-xs bg-white"><option value="new">最新</option><option value="hot">最热</option></select></div><div id="forumFilters" class="flex flex-wrap gap-1.5"></div></div><div id="forumList" class="space-y-3"></div></div>');
+const aside=document.querySelector('aside');
+aside.insertAdjacentHTML('beforeend',
+ '<section id="postBuddySection" class="hidden '+card+'"><h2 class="text-base font-bold text-slate-900 mb-1">发起找搭子</h2><p class="text-xs text-slate-500 mb-4">打麻将、唱歌、桌游、运动、自习都可以，费用当面 AA。</p><form id="buddyForm" class="space-y-3.5"><div class="grid grid-cols-2 gap-3">'+
+ fld('活动类型','<select id="bdCat" class="'+inp+' bg-white">'+opts(BCATS)+'</select>')+fld('时间','<input id="bdTime" required maxlength="20" placeholder="周五 19:30" class="'+inp+'"/>')+'</div>'+
+ fld('地点','<input id="bdPlace" required maxlength="20" placeholder="3号楼活动室" class="'+inp+'"/>')+fld('标题','<input id="bdTitle" required maxlength="40" placeholder="例如：周五三缺一" class="'+inp+'"/>')+
+ fld('说明（规则、费用 AA 等）','<textarea id="bdNote" rows="2" required maxlength="120" class="'+inp+' resize-none"></textarea>')+
+ '<div class="grid grid-cols-2 gap-3">'+fld('招募总人数','<input id="bdMax" type="number" min="2" max="12" value="4" required class="'+inp+'"/>')+fld('发起人','<input id="bdHost" required maxlength="12" placeholder="小陈" class="'+inp+'"/>')+'</div><button class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm py-2.5 rounded-xl cursor-pointer">发布搭子招募</button></form></section>'+
+ '<section id="postForumSection" class="hidden '+card+'"><h2 class="text-base font-bold text-slate-900 mb-1">发布帖子</h2><p class="text-xs text-slate-500 mb-4">文明发言，不得发布侮辱、广告或隐私信息。</p><form id="forumForm" class="space-y-3.5">'+
+ fld('板块','<select id="fmBoard" class="'+inp+' bg-white">'+opts(FBOARDS)+'</select>')+fld('标题','<input id="fmTitle" required maxlength="40" class="'+inp+'"/>')+
+ fld('内容','<textarea id="fmContent" rows="4" required maxlength="300" class="'+inp+' resize-none"></textarea>')+fld('昵称（可填匿名）','<input id="fmAuthor" required maxlength="12" value="匿名同学" class="'+inp+'"/>')+
+ '<button class="w-full bg-slate-900 hover:bg-indigo-600 text-white font-semibold text-sm py-2.5 rounded-xl cursor-pointer">发布帖子</button></form></section>');
+const tb=document.querySelector('.tabbar'),tcls='px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer';
+tb.insertAdjacentHTML('afterbegin','<button type="button" id="tabHomeBtn" class="'+tcls+'">🏠 首页</button><button type="button" id="tabMineBtn" class="'+tcls+'">我的</button><button type="button" id="tabSuggestBtn" class="'+tcls+'">建议</button>');
+$('tabLedgerBtn').insertAdjacentHTML('beforebegin','<button type="button" id="tabBuddyBtn" class="'+tcls+'">找搭子</button><button type="button" id="tabForumBtn" class="'+tcls+'">校园论坛</button>');
+$('tabTasksBtn').textContent='跑腿代办';
+const TABS={home:['homeView','tabHomeBtn',null],tasks:['tasksView','tabTasksBtn','postTaskSection'],market:['marketView','tabMarketBtn','postMarketSection'],group:['groupView','tabGroupBtn','postGroupSection'],shop:['shopView','tabShopBtn','postShopSection'],buddy:['buddyView','tabBuddyBtn','postBuddySection'],forum:['forumView','tabForumBtn','postForumSection'],ledger:['ledgerView','tabLedgerBtn',null],mine:['mineView','tabMineBtn',null],suggest:['suggestView','tabSuggestBtn',null]};
+const main=aside.nextElementSibling,stats=$('statOpen').closest('section');
+switchMainTab=function(tab){
+  if(!TABS[tab])tab='home';currentMainTab=tab;
+  Object.keys(TABS).forEach(k=>{const t=TABS[k],on=k===tab;$(t[0]).classList.toggle('hidden',!on);$(t[1]).className=tcls+(on?' bg-white text-slate-900 shadow-sm':' text-slate-600 hover:text-slate-900');if(t[2])$(t[2]).classList.toggle('hidden',!on);});
+  const f=TABS[tab][2];aside.classList.toggle('hidden',!f);main.className=(f?'lg:col-span-8':'lg:col-span-12')+' space-y-4';
+  $('roleViewGroup').classList.toggle('hidden',tab!=='tasks');stats.classList.toggle('hidden',tab!=='tasks');
+  window.scrollTo(0,0);
+};
+['Home:home','Buddy:buddy','Forum:forum'].forEach(s=>{const p=s.split(':');$('tab'+p[0]+'Btn').addEventListener('click',()=>switchMainTab(p[1]));});
+// ---------- 渲染 ----------
+function renderBuddy(){
+  ensure();const q=bq.trim().toLowerCase();
+  $('buddyFilters').innerHTML=['全部'].concat(BCATS).map(c=>'<button type="button" data-bcat="'+c+'" class="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer '+(state.buddyCat===c?'bg-indigo-600 text-white':'bg-slate-100 text-slate-600 hover:bg-slate-200')+'">'+(BEMO[c]||'🎯')+' '+c+'</button>').join('');
+  const L=state.buddies.filter(b=>vis('buddy',b.id,b.host)&&(state.buddyCat==='全部'||b.cat===state.buddyCat)&&(!q||[b.title,b.note,b.place,b.host].some(f=>String(f).toLowerCase().includes(q))));
+  $('buddyTabCount');$('tabBuddyBtn').textContent='找搭子 ('+state.buddies.length+')';
+  $('buddyList').innerHTML=L.length?L.map(b=>{
+    const st={open:['招募中','bg-blue-50 text-blue-700'],full:['已满员','bg-amber-50 text-amber-700'],cancelled:['已取消','bg-slate-100 text-slate-500']}[b.status];
+    let act='';
+    if(b.status!=='cancelled'){
+      if(b.mine)act='<button type="button" data-bcancel="'+b.id+'" class="bg-rose-50 text-rose-700 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">取消活动</button>';
+      else if(b.me)act='<button type="button" data-bleave="'+b.id+'" class="bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">退出（已加入）</button>';
+      else if(b.joined<b.max)act='<button type="button" data-bjoin="'+b.id+'" class="bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer">+ 加入搭子</button>';
+    }
+    return '<article class="'+card+'"><div class="flex flex-wrap items-center gap-2"><span class="px-2 py-0.5 rounded-md text-xs font-medium bg-indigo-50 text-indigo-700">'+(BEMO[b.cat]||'🎯')+' '+E(b.cat)+'</span><span class="px-2 py-0.5 rounded-full text-xs font-medium '+st[1]+'">'+st[0]+'</span><span class="text-xs text-slate-400">发起人：'+E(b.host)+'</span><button type="button" data-report="buddy:'+b.id+'|'+E(b.host)+'" class="ml-auto text-slate-400 hover:text-rose-600 text-base leading-none px-1 cursor-pointer" aria-label="举报">⋯</button></div><h3 class="text-base font-bold text-slate-900 mt-1.5">'+E(b.title)+'</h3><p class="text-sm text-slate-600 mt-1">'+E(b.note)+'</p><div class="flex flex-wrap gap-2 mt-2 text-xs"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">🕒 '+E(b.time)+'</span><span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700">📍 '+E(b.place)+'</span></div><div class="mt-3"><div class="flex justify-between text-xs text-slate-500"><span>已加入</span><span><strong>'+b.joined+'</strong> / '+b.max+' 人</span></div><div class="h-2 bg-slate-100 rounded-full overflow-hidden mt-1"><div class="h-full bg-indigo-600" style="width:'+Math.min(100,Math.round(b.joined/b.max*100))+'%"></div></div></div>'+(act?'<div class="mt-3 pt-3 border-t border-slate-100 flex justify-end">'+act+'</div>':'')+'</article>';
+  }).join(''):empty('暂时没有匹配的搭子活动，去左侧发起一个吧');
+}
+function renderForum(){
+  ensure();const q=fq.trim().toLowerCase();
+  $('forumFilters').innerHTML=['全部'].concat(FBOARDS).map(c=>'<button type="button" data-fboard="'+c+'" class="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer '+(state.forumBoard===c?'bg-indigo-600 text-white':'bg-slate-100 text-slate-600 hover:bg-slate-200')+'">'+c+'</button>').join('');
+  $('forumSortSelect').value=state.forumSort;
+  let L=state.posts.filter(p=>vis('post',p.id,p.author)&&(state.forumBoard==='全部'||p.board===state.forumBoard)&&(!q||[p.title,p.content,p.author].some(f=>String(f).toLowerCase().includes(q))));
+  if(state.forumSort==='hot')L=[...L].sort((a,b)=>(b.likes+b.comments.length)-(a.likes+a.comments.length));
+  $('tabForumBtn').textContent='校园论坛 ('+state.posts.length+')';
+  $('forumList').innerHTML=L.length?L.map(p=>{
+    const open=openCmt.has(p.id);
+    return '<article class="'+card+'"><div class="flex flex-wrap items-center gap-2 text-xs"><span class="px-2 py-0.5 rounded-md font-medium bg-purple-50 text-purple-700">'+E(p.board)+'</span><span class="text-slate-400">'+E(p.author)+' · '+E(p.time)+'</span><button type="button" data-report="post:'+p.id+'|'+E(p.author)+'" class="ml-auto text-slate-400 hover:text-rose-600 text-base leading-none px-1 cursor-pointer" aria-label="举报">⋯</button></div><h3 class="text-base font-bold text-slate-900 mt-1.5">'+E(p.title)+'</h3><p class="text-sm text-slate-600 mt-1 leading-relaxed">'+E(p.content)+'</p><div class="mt-3 pt-3 border-t border-slate-100 flex items-center gap-4 text-xs"><button type="button" data-like="'+p.id+'" class="font-semibold cursor-pointer '+(p.liked?'text-rose-600':'text-slate-500')+'">'+(p.liked?'♥':'♡')+' '+p.likes+'</button><button type="button" data-cmt-toggle="'+p.id+'" class="font-semibold text-slate-500 cursor-pointer">💬 评论 '+p.comments.length+'</button></div>'+
+    (open?'<div class="mt-3 space-y-2">'+p.comments.map(c=>'<div class="text-xs bg-slate-50 rounded-xl px-3 py-2"><span class="font-semibold text-slate-700">'+E(c.author)+'</span> <span class="text-slate-400">'+E(c.time)+'</span><p class="text-slate-600 mt-0.5">'+E(c.text)+'</p></div>').join('')+'<div class="flex gap-2"><input id="cmt-'+p.id+'" maxlength="80" placeholder="写评论..." class="'+inp+'"/><button type="button" data-cmt-send="'+p.id+'" class="bg-indigo-600 text-white text-xs font-semibold px-4 rounded-xl cursor-pointer shrink-0">发送</button></div></div>':'')+'</article>';
+  }).join(''):empty('这个板块还没有帖子，来发第一帖吧');
+}
+const _ra=renderAll;
+renderAll=function(){_ra();renderBuddy();renderForum();saveState();};
+// ---------- 交互 ----------
+document.addEventListener('click',e=>{
+  const g=s=>e.target.closest(s);let el;
+  if(el=g('[data-svc]')){const t=el.dataset.svc,pre=el.dataset.pre;switchMainTab(t);
+    if(t==='market'&&pre){const b=document.querySelector('.filter-mkt[data-market-type="'+pre+'"]');if(b)b.click();$('marketType').value=pre;$('marketType').dispatchEvent(new Event('change'));}
+    if(t==='group'&&pre){const b=document.querySelector('.filter-grp[data-group-type="'+pre+'"]');if(b)b.click();$('groupType').value=pre;}
+    return;}
+  if(el=g('[data-bcat]')){state.buddyCat=el.dataset.bcat;renderBuddy();saveState();return;}
+  if(el=g('[data-fboard]')){state.forumBoard=el.dataset.fboard;renderForum();saveState();return;}
+  const B=a=>state.buddies.find(x=>x.id===Number(a));
+  if(el=g('[data-bjoin]')){const b=B(el.dataset.bjoin);if(b&&b.joined<b.max){b.joined++;b.me=true;if(b.joined>=b.max)b.status='full';renderAll();showToast('已加入「'+b.title+'」，记得准时赴约');}return;}
+  if(el=g('[data-bleave]')){const b=B(el.dataset.bleave);if(b){b.joined=Math.max(1,b.joined-1);b.me=false;b.status='open';renderAll();showToast('已退出该活动');}return;}
+  if(el=g('[data-bcancel]')){const b=B(el.dataset.bcancel);if(b){b.status='cancelled';renderAll();showToast('活动已取消');}return;}
+  const P=a=>state.posts.find(x=>x.id===Number(a));
+  if(el=g('[data-like]')){const p=P(el.dataset.like);if(p){p.liked=!p.liked;p.likes+=p.liked?1:-1;renderForum();saveState();}return;}
+  if(el=g('[data-cmt-toggle]')){const id=Number(el.dataset.cmtToggle);openCmt.has(id)?openCmt.delete(id):openCmt.add(id);renderForum();return;}
+  if(el=g('[data-cmt-send]')){const p=P(el.dataset.cmtSend),i=$('cmt-'+el.dataset.cmtSend);if(p&&i&&i.value.trim()){p.comments.push({author:state.wallets.poster.holder||'同学',text:i.value.trim(),time:nowTimeStr()});renderForum();saveState();}}
+});
+$('buddySearchInput').addEventListener('input',e=>{bq=e.target.value;renderBuddy();});
+$('forumSearchInput').addEventListener('input',e=>{fq=e.target.value;renderForum();});
+$('forumSortSelect').addEventListener('change',e=>{state.forumSort=e.target.value;renderForum();saveState();});
+$('buddyForm').addEventListener('submit',e=>{
+  e.preventDefault();ensure();const v=i=>$(i).value.trim(),max=Math.floor(Number($('bdMax').value));
+  if(!(max>=2)){showToast('招募人数至少 2 人');return;}
+  const b={id:nid(),cat:v('bdCat'),title:v('bdTitle'),note:v('bdNote'),time:v('bdTime'),place:v('bdPlace'),max,joined:1,host:v('bdHost'),status:'open',mine:true,me:true};
+  state.buddies.unshift(b);
+  const n=checkAndPushNotification(b.cat+' '+b.title+' '+b.note,'新搭子招募：「'+b.title+'」（'+b.time+' · '+b.place+'）','buddy');
+  e.target.reset();$('bdMax').value=4;renderAll();if(!n)showToast('搭子招募已发布');
+});
+$('forumForm').addEventListener('submit',e=>{
+  e.preventDefault();ensure();const v=i=>$(i).value.trim();
+  const p={id:nid(),board:v('fmBoard'),title:v('fmTitle'),content:v('fmContent'),author:v('fmAuthor')||'匿名同学',time:nowTimeStr(),likes:0,liked:false,comments:[]};
+  state.posts.unshift(p);
+  const n=checkAndPushNotification(p.board+' '+p.title+' '+p.content,'论坛新帖：「'+p.title+'」（'+p.board+'）','forum');
+  e.target.reset();$('fmAuthor').value='匿名同学';renderAll();if(!n)showToast('帖子已发布');
+});
+renderAll();switchMainTab('home');
+})();
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id),E=escapeHtml;
+const TT={tasks:'跑腿代办',market:'二手 · 租赁',group:'拼车 · 拼饭',shop:'校园超市',buddy:'找搭子',forum:'校园论坛',ledger:'资金流水',mine:'我的订单',suggest:'意见建议'};
+const card='bg-white rounded-2xl border border-slate-200 shadow-sm';
+const M=(id,t,inner)=>'<div id="'+id+'" class="hidden fixed inset-0 z-40 bg-slate-900/50 flex items-end sm:items-center justify-center sm:p-4"><div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto" style="padding-bottom:max(1.25rem,env(safe-area-inset-bottom))"><div class="flex items-center justify-between"><h3 class="text-base font-bold text-slate-900">'+t+'</h3><button type="button" data-close2="'+id+'" class="text-slate-400 text-lg font-bold px-2 cursor-pointer">✕</button></div>'+inner+'</div></div>';
+// ---- 精简顶部 ----
+const hd=document.querySelector('header');
+$('commissionInput').parentElement.classList.add('hidden');hd.querySelector('p').classList.add('hidden');hd.querySelector('h1+span').classList.add('hidden');
+hd.querySelector('h1').textContent='校园生活';hd.querySelector('h1').previousElementSibling.textContent='校';
+$('openWalletModalBtn').textContent='钱包';$('openNotifyBtn').firstElementChild.textContent='通知';
+$('openWalletModalBtn').insertAdjacentHTML('afterend','<button type="button" id="openSetBtn" class="bg-white border border-slate-300 hover:border-indigo-500 text-slate-700 text-xs font-semibold px-3.5 py-2.5 rounded-xl cursor-pointer" aria-label="设置">⚙</button>');
+const walletSec=$('posterBalanceDisplay').closest('section');
+$('activeWatchSummary').closest('section').classList.add('hidden');
+walletSec.classList.add('hidden');
+walletSec.insertAdjacentHTML('beforebegin','<button type="button" id="walletStrip" class="'+card+' w-full flex items-center gap-3 px-4 py-3 text-xs cursor-pointer"></button>');
+const tbEl=document.querySelector('.tabbar');tbEl.classList.add('hidden');
+tbEl.parentElement.insertAdjacentHTML('afterbegin','<div id="backBar" class="hidden flex items-center gap-2"><button id="backBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">‹ 首页</button><span id="svcTitle" class="text-sm font-bold text-slate-900"></span></div>');
+document.body.insertAdjacentHTML('beforeend',
+ M('reportModal','举报或屏蔽','<p id="rpTarget" class="text-xs text-slate-500 truncate"></p><select id="rpReason" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"><option>广告营销</option><option>辱骂骚扰</option><option>涉赌涉黄</option><option>虚假信息</option><option>其他</option></select><div class="grid grid-cols-2 gap-2"><button type="button" id="rpDo" class="bg-rose-600 text-white text-sm font-semibold py-2.5 rounded-xl cursor-pointer">举报并隐藏</button><button type="button" id="rpBlock" class="bg-slate-900 text-white text-sm font-semibold py-2.5 rounded-xl cursor-pointer">屏蔽该用户</button></div>')+
+ M('setModal','设置','<div id="setBody" class="space-y-4"></div>'));
+// ---- 信誉 / 钱包条 / 我的订单 ----
+function rep(n){const r=state.tasks.filter(t=>t.review&&t.runner&&t.runner.split(' (')[0]===n);return r.length?{avg:r.reduce((s,t)=>s+t.review.stars,0)/r.length,n:r.length}:null;}
+const _te=taskExtras;
+taskExtras=function(t){let h='';if(t.runner){const r=rep(t.runner.split(' (')[0]);if(r)h='<div class="mt-2 text-xs text-slate-500">接单人信誉 <span class="text-amber-600 font-semibold">★ '+r.avg.toFixed(1)+'</span>（'+r.n+' 条评价）</div>';}return h+_te(t);};
+function strip(){const w=state.wallets;$('walletStrip').innerHTML='<span class="text-slate-500">余额</span><b class="text-slate-900">'+formatMoney(w.poster.balance)+'</b><span class="text-slate-500 ml-2">待提现</span><b class="text-emerald-600">'+formatMoney(w.runner.balance)+'</b><span class="text-slate-500 ml-2">托管</span><b class="text-slate-900">'+$('escrowTotalDisplay').textContent+'</b><span class="ml-auto text-indigo-600 font-semibold">钱包 ›</span>';}
+function renderMine(){
+  const R=[],TS={open:'待接单',in_progress:'进行中',completed:'已完成',cancelled:'已取消'},BS={open:'招募中',full:'已满员',cancelled:'已取消'};
+  state.tasks.filter(t=>t.isMinePoster).forEach(t=>R.push(['🏃','我发布的跑腿',t.title,TS[t.status],'tasks']));
+  state.tasks.filter(t=>t.isMineRunner).forEach(t=>R.push(['🏃','我接的单',t.title,TS[t.status],'tasks']));
+  (state.buddies||[]).filter(b=>b.mine||b.me).forEach(b=>R.push(['🎲',b.mine?'我发起的搭子':'我加入的搭子',b.title,BS[b.status],'buddy']));
+  state.marketItems.filter(m=>m.buyer).forEach(m=>R.push(['🛍️','我的交易',m.title,m.status==='completed'?'已完成':'进行中','market']));
+  state.shopOrders.forEach(o=>R.push(['🏪','超市订单',o.summary,o.status==='pending'?'配送中':'已送达','shop']));
+  const r=rep(state.wallets.runner.holder);
+  $('mineView').innerHTML='<div><h2 class="text-lg font-bold text-slate-900">我的订单</h2><p class="text-xs text-slate-500 mt-0.5">'+(r?'我的接单信誉 <span class="text-amber-600 font-semibold">★ '+r.avg.toFixed(1)+'</span>（'+r.n+' 条评价）':'完成订单并获得评价后，这里会显示你的接单信誉')+'</p></div><div class="'+card+' divide-y divide-slate-100 overflow-hidden">'+(R.length?R.map(x=>'<button type="button" data-svc="'+x[4]+'" class="w-full flex items-center gap-3 px-4 py-3 text-left cursor-pointer hover:bg-slate-50"><span class="text-xl">'+x[0]+'</span><span class="min-w-0 flex-1"><span class="block text-[11px] text-slate-400">'+x[1]+'</span><span class="block text-sm font-semibold text-slate-900 truncate">'+E(x[2])+'</span></span><span class="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">'+x[3]+'</span></button>').join(''):'<div class="p-8 text-center text-sm text-slate-500">还没有订单</div>')+'</div>';
+}
+// ---- 导航包装 ----
+const _sw=switchMainTab;
+switchMainTab=function(t){_sw(t);const c=currentMainTab,home=c==='home';$('backBar').classList.toggle('hidden',home);$('svcTitle').textContent=TT[c]||'';$('walletStrip').classList.toggle('hidden',!(home||c==='mine'));if(c==='mine')renderMine();if(c==='suggest'&&window.__sg)window.__sg.render();};
+// ---- 库存预警 ----
+const _rs2=renderShop;
+renderShop=function(){_rs2();let n=0;document.querySelectorAll('#shopGrid span').forEach(s=>{const m=/^库存 (\d+)$/.exec(s.textContent.trim());if(m&&Number(m[1])<=5){n++;s.className='text-xs font-semibold text-rose-600';s.textContent='仅剩 '+m[1]+' 件';}});
+  let x=$('lowStock');if(!x){$('shopGrid').insertAdjacentHTML('beforebegin','<div id="lowStock" class="hidden text-xs bg-rose-50 text-rose-700 border border-rose-200 rounded-xl px-3 py-2"></div>');x=$('lowStock');}
+  x.classList.toggle('hidden',!n);x.textContent='⚠ 有 '+n+' 件商品库存不足 5 件，店主请及时补货';};
+// ---- 暗色 ----
+function applyDark(){document.documentElement.classList.toggle('dark',state.dark===undefined?matchMedia('(prefers-color-scheme: dark)').matches:state.dark);}
+const _ra3=renderAll;
+renderAll=function(){_ra3();strip();if(currentMainTab==='mine')renderMine();applyDark();};
+// ---- 设置 / 举报 ----
+let rk='',rn='';
+function drawSet(){
+  const dk=document.documentElement.classList.contains('dark'),bl=state.blocked||[];
+  $('setBody').innerHTML='<div class="flex items-center justify-between"><span class="text-sm font-medium text-slate-800">暗色模式</span><button type="button" id="setDark" class="w-12 h-7 rounded-full p-0.5 cursor-pointer '+(dk?'bg-indigo-600':'bg-slate-300')+'"><span class="block w-6 h-6 rounded-full bg-white transition-transform" style="transform:translateX('+(dk?'20px':'0')+')"></span></button></div>'+
+  '<div><div class="flex items-center justify-between text-sm font-medium text-slate-800"><span>平台中介费率</span><b id="setCommV" class="text-indigo-600">'+state.commissionRate+'%</b></div><input id="setComm" type="range" min="1" max="30" value="'+state.commissionRate+'" class="w-full accent-indigo-600 mt-2"/><p class="text-xs text-slate-500 mt-1">平台累计中介费 '+$('statRevenue').textContent+'</p></div>'+
+  '<div><div class="text-sm font-medium text-slate-800 mb-2">已屏蔽用户</div>'+(bl.length?bl.map(n=>'<span class="inline-flex items-center gap-1 mr-2 mb-1 px-2.5 py-1 rounded-full bg-slate-100 text-xs text-slate-700">'+E(n)+' <button type="button" data-unblock="'+E(n)+'" class="text-slate-400 hover:text-rose-600 cursor-pointer">✕</button></span>').join(''):'<p class="text-xs text-slate-400">暂无</p>')+'</div>'+
+  '<button type="button" id="setReset" class="w-full text-xs font-semibold text-slate-500 hover:text-rose-600 py-2 cursor-pointer">重置演示数据</button>';
+}
+document.addEventListener('click',e=>{
+  const g=s=>e.target.closest(s);let el;
+  if(g('#openSetBtn')){drawSet();$('setModal').classList.remove('hidden');return;}
+  if(g('#backBtn')){switchMainTab('home');return;}
+  if(g('#walletStrip')){openWalletModal('poster');return;}
+  if(el=g('[data-close2]')){$(el.dataset.close2).classList.add('hidden');return;}
+  if(el=g('[data-report]')){const p=el.dataset.report.split('|');rk=p[0];rn=p[1];$('rpTarget').textContent='用户：'+rn;$('reportModal').classList.remove('hidden');return;}
+  if(g('#rpDo')){state.reports=state.reports||[];state.reports.push({key:rk,reason:$('rpReason').value,time:nowTimeStr()});state.hiddenItems=state.hiddenItems||[];state.hiddenItems.push(rk);$('reportModal').classList.add('hidden');renderAll();showToast('已举报，该内容已对你隐藏');return;}
+  if(g('#rpBlock')){state.blocked=state.blocked||[];if(!state.blocked.includes(rn))state.blocked.push(rn);$('reportModal').classList.add('hidden');renderAll();showToast('已屏蔽 '+rn);return;}
+  if(g('#setDark')){state.dark=!document.documentElement.classList.contains('dark');applyDark();saveState();drawSet();return;}
+  if(el=g('[data-unblock]')){state.blocked=(state.blocked||[]).filter(n=>n!==el.dataset.unblock);renderAll();drawSet();return;}
+  if(g('#setReset')){$('resetDemoBtn').click();$('setModal').classList.add('hidden');}
+});
+document.addEventListener('input',e=>{if(e.target.id!=='setComm')return;const o=$('commissionInput');o.value=e.target.value;o.dispatchEvent(new Event('input'));$('setCommV').textContent=e.target.value+'%';});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')['reportModal','setModal'].forEach(i=>$(i).classList.add('hidden'));});
+renderAll();switchMainTab('home');
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id),E=escapeHtml;
+const SB_URL='https://ysqrzynmtpifqwucaafn.supabase.co',SB_KEY='sb_publishable_ljXyhIulWCdsg03aKb6a9g_yo2-VleV';
+const card='bg-white rounded-2xl border border-slate-200 shadow-sm',inp='w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500';
+const ST={pending:['待处理','bg-amber-50 text-amber-700'],adopted:['已采纳','bg-emerald-50 text-emerald-700'],rejected:['暂不采纳','bg-slate-100 text-slate-500']};
+let sb=null,uid=null,owner=false,live=false,last='',fl='pending',SG=[],RP=[];
+const pad=n=>String(n).padStart(2,'0');
+const fmt=t=>{const d=new Date(t);return pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());};
+const pill=s=>'<span class="px-2 py-0.5 rounded-full text-xs font-medium '+ST[s][1]+'">'+ST[s][0]+'</span>';
+// ---- 用户协议 ----
+const AK='agree_v1';let agreed=false;try{agreed=localStorage.getItem(AK)==='1';}catch(e){}
+const items=['本平台是校园互助信息服务：跑腿、二手、拼车、找搭子等都是用户之间线下自行交易，请当面核验，注意人身和财物安全。','页面里的钱包与资金托管只是演示，不涉及真实资金。','禁止发布赌博、色情、欺诈、辱骂或他人隐私等内容；站长有权删除违规内容。','你发布的帖子、评论、搭子活动和昵称会被其他同学看到；意见建议和举报只有站长能看到。','本页面只保存你主动提交的内容，不收集其他个人信息。'];
+document.body.insertAdjacentHTML('beforeend','<div id="agreeModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center sm:p-4"><div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 space-y-3 max-h-[88vh] overflow-y-auto" style="padding-bottom:max(1.25rem,env(safe-area-inset-bottom))"><h3 class="text-base font-bold text-slate-900">用户协议与隐私说明</h3><ul class="text-xs text-slate-600 space-y-2 list-disc pl-4">'+items.map(t=>'<li>'+t+'</li>').join('')+'</ul><button id="agreeBtn" type="button" class="w-full bg-indigo-600 text-white text-sm font-semibold py-2.5 rounded-xl cursor-pointer">我已阅读并同意</button></div></div>');
+if(!agreed)$('agreeModal').classList.remove('hidden');
+$('homeView').insertAdjacentHTML('beforeend','<div class="space-y-2"><button type="button" data-agree-open class="text-xs text-slate-400 underline cursor-pointer">用户协议与隐私说明</button><details class="text-xs text-slate-400"><summary class="cursor-pointer">站长入口</summary><p class="mt-1">本设备 ID（用于设置站长）：</p><code id="myUid" class="block select-all break-all text-slate-600">未连接</code></details></div>');
+// ---- 意见建议页 ----
+$('suggestView').innerHTML='<div><h2 class="text-lg font-bold text-slate-900">意见建议</h2><p class="text-xs text-slate-500 mt-0.5">你的想法会直接提交给站长，由站长决定是否采纳</p></div>'+
+ '<div id="sgNote" class="hidden text-xs bg-amber-50 text-amber-800 border border-amber-200 rounded-xl px-3 py-2">暂时连不上服务器，请稍后刷新重试。</div>'+
+ '<div id="sgOwner" class="hidden space-y-3"></div>'+
+ '<form id="sgForm" class="'+card+' p-4 space-y-3"><select id="sgType" class="'+inp+' bg-white"><option>功能建议</option><option>界面体验</option><option>问题反馈</option><option>纠纷申诉</option><option>其他</option></select><textarea id="sgText" rows="4" required maxlength="300" placeholder="写下建议；若是纠纷申诉，请写明订单标题和对方昵称" class="'+inp+' resize-none"></textarea><button class="w-full bg-indigo-600 text-white text-sm font-semibold py-2.5 rounded-xl cursor-pointer">提交给站长</button></form><div id="sgMine" class="space-y-3"></div>';
+function renderSg(){
+  $('sgNote').classList.toggle('hidden',live);
+  const o=$('sgOwner');o.classList.toggle('hidden',!owner);
+  if(owner){
+    const c=s=>SG.filter(x=>x.status===s).length,L=SG.filter(x=>fl==='all'||x.status===fl);
+    o.innerHTML='<div class="flex items-center justify-between"><h3 class="text-sm font-bold text-slate-900">待处理举报</h3><span class="text-xs text-slate-500">'+RP.length+' 条</span></div>'+
+     (RP.length?RP.map(r=>'<div class="'+card+' p-4 space-y-2"><div class="flex flex-wrap items-center gap-2 text-xs"><span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 font-medium">'+(r.target_type==='post'?'帖子':'搭子活动')+' · '+E(r.reason)+'</span><span class="text-slate-400 ml-auto">'+fmt(r.created_at)+'</span></div><p class="text-sm text-slate-800">'+E(r.title||'')+'</p><p class="text-xs text-slate-500">被举报人：'+E(r.target_name||'')+'</p><div class="grid grid-cols-2 gap-2"><button type="button" data-rp-del="'+r.id+'|'+r.target_type+'|'+r.target_id+'" class="bg-rose-600 text-white text-xs font-semibold py-2 rounded-xl cursor-pointer">删除内容</button><button type="button" data-rp-ok="'+r.id+'" class="bg-slate-200 text-slate-700 text-xs font-semibold py-2 rounded-xl cursor-pointer">驳回举报</button></div></div>').join(''):'<div class="'+card+' p-4 text-center text-xs text-slate-500">暂无举报</div>')+
+     '<div class="flex items-center justify-between pt-2"><h3 class="text-sm font-bold text-slate-900">收到的建议</h3><span class="text-xs text-slate-500">共 '+SG.length+' 条</span></div><div class="flex flex-wrap gap-1.5">'+
+     [['pending','待处理'],['adopted','已采纳'],['rejected','暂不采纳'],['all','全部']].map(x=>'<button type="button" data-sg-f="'+x[0]+'" class="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer '+(fl===x[0]?'bg-indigo-600 text-white':'bg-slate-100 text-slate-600')+'">'+x[1]+(x[0]==='all'?'':' '+c(x[0]))+'</button>').join('')+'</div>'+
+     (L.length?L.map(x=>'<div class="'+card+' p-4 space-y-2"><div class="flex items-center gap-2 text-xs"><span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-medium">'+E(x.type)+'</span>'+pill(x.status)+'<span class="text-slate-400 ml-auto">'+fmt(x.created_at)+'</span></div><p class="text-sm text-slate-800">'+E(x.body)+'</p>'+
+       (x.status==='pending'?'<input id="sg-r-'+x.id+'" maxlength="60" placeholder="回复用户（选填）" class="'+inp+'"/><div class="grid grid-cols-2 gap-2"><button type="button" data-sg-act="'+x.id+'|adopted" class="bg-emerald-600 text-white text-xs font-semibold py-2 rounded-xl cursor-pointer">采纳</button><button type="button" data-sg-act="'+x.id+'|rejected" class="bg-slate-200 text-slate-700 text-xs font-semibold py-2 rounded-xl cursor-pointer">暂不采纳</button></div>':(x.reply?'<p class="text-xs text-slate-500">已回复：'+E(x.reply)+'</p>':''))+'</div>').join(''):'<div class="'+card+' p-4 text-center text-xs text-slate-500">这里还没有建议</div>');
+  }
+  const m=SG.filter(x=>x.user_id===uid);
+  $('sgMine').innerHTML=m.length?'<h3 class="text-sm font-bold text-slate-900">我提交的建议</h3>'+m.map(x=>'<div class="'+card+' p-4 space-y-1.5"><div class="flex items-center gap-2 text-xs"><span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-medium">'+E(x.type)+'</span>'+pill(x.status)+'<span class="text-slate-400 ml-auto">'+fmt(x.created_at)+'</span></div><p class="text-sm text-slate-800">'+E(x.body)+'</p>'+(x.reply?'<p class="text-xs text-indigo-600">站长回复：'+E(x.reply)+'</p>':'')+'</div>').join(''):'';
+}
+window.__sg={render:renderSg};
+// ---- 从数据库加载 ----
+async function load(){
+  if(!live)return;
+  try{
+    const T=(t,o)=>{let q=sb.from(t).select('*');if(o)q=q.order(o,{ascending:o==='created_at'&&t==='comments'});return q;};
+    const [p,c,l,b,j,s,r,a]=await Promise.all([T('posts','created_at').limit(100),T('comments','created_at'),sb.from('post_likes').select('*'),T('buddies','created_at').limit(60),sb.from('buddy_joins').select('*'),T('suggestions','created_at'),sb.from('reports').select('*').eq('status','pending').order('created_at',{ascending:false}),sb.from('admins').select('user_id')]);
+    if(p.error)throw p.error;
+    owner=((a.data||[]).length>0);
+    const cm={};(c.data||[]).forEach(x=>(cm[x.post_id]=cm[x.post_id]||[]).push({author:x.author,text:x.body,time:fmt(x.created_at)}));
+    const lk={},lm={};(l.data||[]).forEach(x=>{lk[x.post_id]=(lk[x.post_id]||0)+1;if(x.user_id===uid)lm[x.post_id]=1;});
+    state.posts=(p.data||[]).map(x=>({id:x.id,board:x.board,title:x.title,content:x.content,author:x.author,time:fmt(x.created_at),likes:lk[x.id]||0,liked:!!lm[x.id],comments:cm[x.id]||[]}));
+    const jc={},jm={};(j.data||[]).forEach(x=>{jc[x.buddy_id]=(jc[x.buddy_id]||0)+1;if(x.user_id===uid)jm[x.buddy_id]=1;});
+    state.buddies=(b.data||[]).map(x=>{const joined=1+(jc[x.id]||0);return{id:x.id,cat:x.cat,title:x.title,note:x.note,time:x.time_text,place:x.place,max:x.max_people,joined,host:x.host,status:x.status==='cancelled'?'cancelled':(joined>=x.max_people?'full':'open'),mine:x.user_id===uid,me:x.user_id===uid||!!jm[x.id]};});
+    SG=s.data||[];RP=r.data||[];
+    renderAll();renderSg();
+  }catch(e){showToast('数据加载失败，请检查网络');}
+}
+async function run(fn,okMsg,failMsg){try{const r=await fn();if(r&&r.error)throw r.error;await load();if(okMsg)showToast(okMsg);}catch(e){showToast(failMsg||'操作失败，请稍后再试');}}
+// ---- 拦截提交 ----
+document.addEventListener('submit',e=>{
+  const id=e.target.id;if(!live||(id!=='forumForm'&&id!=='buddyForm'))return;
+  e.preventDefault();e.stopPropagation();const v=i=>$(i).value.trim();
+  if(id==='forumForm'){
+    run(()=>sb.from('posts').insert({board:v('fmBoard'),title:v('fmTitle'),content:v('fmContent'),author:(v('fmAuthor')||'匿名同学').slice(0,12)}),'帖子已发布，大家都能看到').then(()=>{e.target.reset();$('fmAuthor').value='匿名同学';});
+  }else{
+    const max=Math.floor(Number($('bdMax').value));if(!(max>=2)){showToast('招募人数至少 2 人');return;}
+    run(()=>sb.from('buddies').insert({cat:v('bdCat'),title:v('bdTitle'),note:v('bdNote'),time_text:v('bdTime'),place:v('bdPlace'),max_people:max,host:v('bdHost')}),'搭子招募已发布，大家都能看到').then(()=>{e.target.reset();$('bdMax').value=4;});
+  }
+},true);
+$('sgForm').addEventListener('submit',e=>{
+  e.preventDefault();const body=$('sgText').value.trim();if(!body)return;
+  if(!live){showToast('暂时连不上服务器');return;}
+  run(()=>sb.from('suggestions').insert({type:$('sgType').value,body}),'已提交给站长，感谢你的建议').then(()=>{$('sgText').value='';});
+});
+// ---- 拦截点击 ----
+document.addEventListener('click',e=>{
+  const g=s=>e.target.closest(s);let el;
+  if(g('#agreeBtn')){try{localStorage.setItem(AK,'1');}catch(x){}$('agreeModal').classList.add('hidden');return;}
+  if(g('[data-agree-open]')){$('agreeModal').classList.remove('hidden');return;}
+  if(el=g('[data-sg-f]')){fl=el.dataset.sgF;renderSg();return;}
+  if(el=g('[data-sg-act]')){const p=el.dataset.sgAct.split('|'),r=$('sg-r-'+p[0]);run(()=>sb.from('suggestions').update({status:p[1],reply:r?r.value.trim():''}).eq('id',Number(p[0])),p[1]==='adopted'?'已采纳，用户会看到结果':'已标记为暂不采纳');return;}
+  if(el=g('[data-report]')){last=el.dataset.report;return;}
+  if(g('#rpDo')&&live&&last){
+    const p=last.split('|'),k=p[0].split(':'),it=(k[0]==='post'?state.posts:state.buddies).find(x=>x.id===Number(k[1]))||{};
+    sb.from('reports').insert({target_type:k[0],target_id:Number(k[1]),target_name:p[1]||'',title:it.title||'',reason:$('rpReason').value}).then(()=>{});
+    return;
+  }
+  if(el=g('[data-rp-del]')){const p=el.dataset.rpDel.split('|');run(async()=>{const d=await sb.from(p[1]==='post'?'posts':'buddies').delete().eq('id',Number(p[2]));if(d.error)throw d.error;return sb.from('reports').update({status:'done'}).eq('id',Number(p[0]));},'内容已删除');return;}
+  if(el=g('[data-rp-ok]')){run(()=>sb.from('reports').update({status:'dismissed'}).eq('id',Number(el.dataset.rpOk)),'已驳回');return;}
+  if(!live)return;
+  if(el=g('[data-like]')){e.stopPropagation();const id=Number(el.dataset.like),p=state.posts.find(x=>x.id===id);if(!p)return;run(()=>p.liked?sb.from('post_likes').delete().eq('post_id',id).eq('user_id',uid):sb.from('post_likes').insert({post_id:id}));return;}
+  if(el=g('[data-cmt-send]')){e.stopPropagation();const pid=Number(el.dataset.cmtSend),i=$('cmt-'+pid);if(!i||!i.value.trim())return;run(()=>sb.from('comments').insert({post_id:pid,author:(state.wallets.poster.holder||'同学').slice(0,12),body:i.value.trim()}),null,'评论失败');return;}
+  if(el=g('[data-bjoin]')){e.stopPropagation();const id=Number(el.dataset.bjoin),b=state.buddies.find(x=>x.id===id);if(!b||b.joined>=b.max)return;run(()=>sb.from('buddy_joins').insert({buddy_id:id}),'已加入，记得准时赴约','加入失败');return;}
+  if(el=g('[data-bleave]')){e.stopPropagation();const id=Number(el.dataset.bleave);run(()=>sb.from('buddy_joins').delete().eq('buddy_id',id).eq('user_id',uid),'已退出');return;}
+  if(el=g('[data-bcancel]')){e.stopPropagation();const id=Number(el.dataset.bcancel);run(()=>sb.from('buddies').update({status:'cancelled'}).eq('id',id),'活动已取消');return;}
+},true);
+// ---- 超市：仅站长可上架 ----
+const aside=document.querySelector('aside'),main=aside.nextElementSibling,_sw=switchMainTab;
+switchMainTab=function(t){_sw(t);if(t==='shop'&&live&&!owner){$('postShopSection').classList.add('hidden');aside.classList.add('hidden');main.className='lg:col-span-12 space-y-4';}};
+// ---- 初始化：匿名登录 + 加载 + 定时刷新 ----
+(async()=>{
+  try{
+    sb=supabase.createClient(SB_URL,SB_KEY);
+    let r=await sb.auth.getSession(),ss=r.data&&r.data.session;
+    if(!ss){const s=await sb.auth.signInAnonymously();if(s.error)throw s.error;ss=s.data.session;}
+    uid=ss.user.id;live=true;$('myUid').textContent=uid;
+  }catch(e){live=false;showToast('暂时连不上服务器，当前显示本地演示数据');}
+  await load();renderSg();
+  if(currentMainTab==='shop')switchMainTab('shop');
+  setInterval(()=>{if(document.hidden)return;const t=(document.activeElement||{}).tagName;if(t==='INPUT'||t==='TEXTAREA')return;load();},30000);
+})();
+})();
+</script>
+</body>
+</html>
