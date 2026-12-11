@@ -1,0 +1,4183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus · 暗黑极简校园空间</title>
+  <style>
+    /* =========================================================================
+       1. Design Tokens 与高性能轻量动效 / 密度控制
+       ========================================================================= */
+    :root {
+      --bg-canvas: #000000;
+      --bg-app: #0b0c0e;
+      --surface-1: #121418;
+      --surface-2: #171a20;
+      --surface-3: #1e222a;
+      --text-primary: #f5f7fa;
+      --text-secondary: #a4abb8;
+      --text-muted: #6c7382;
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --accent: #4f7cff;
+      --accent-soft: rgba(79, 124, 255, 0.14);
+      --accent-ring: linear-gradient(135deg, #f58529, #dd2a7b, #8134af, #515bd4);
+      --success: #34c759;
+      --danger: #ff453a;
+      --radius-xl: 20px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --radius-pill: 999px;
+      --space-card: 16px;
+      --space-gap: 12px;
+      --motion-duration: 180ms;
+      --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body.density-compact {
+      --space-card: 12px;
+      --space-gap: 8px;
+    }
+
+    body.reduced-motion {
+      --motion-duration: 0ms;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :root {
+        --motion-duration: 0ms;
+      }
+      .xiang-mascot-float,
+      .xiang-sparkle {
+        animation: none !important;
+      }
+    }
+
+    body.reduced-motion .xiang-mascot-float,
+    body.reduced-motion .xiang-sparkle {
+      animation: none !important;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      min-height: 100%;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+
+    /* =========================================================================
+       2. 主壳体与顶栏（避免重型 backdrop-filter，保证移动端顺滑）
+       ========================================================================= */
+    .app-shell {
+      max-width: 680px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-app);
+      border-left: 1px solid var(--border-hairline);
+      border-right: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 12, 14, 0.96);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 11px;
+      background: var(--accent-ring);
+      padding: 1.5px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-mark-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 9.5px;
+      background: var(--surface-1);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-tag {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost-sm {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-1);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform var(--motion-duration) var(--motion-ease), background var(--motion-duration) var(--motion-ease);
+    }
+
+    .btn-ghost-sm:hover {
+      background: var(--surface-2);
+    }
+
+    .btn-ghost-sm:active {
+      transform: scale(0.96);
+    }
+
+    .btn-publish {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      background: var(--text-primary);
+      color: #090a0c;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform var(--motion-duration) var(--motion-ease), opacity var(--motion-duration) var(--motion-ease);
+    }
+
+    .btn-publish:hover {
+      opacity: 0.9;
+    }
+
+    .btn-publish:active {
+      transform: scale(0.96);
+    }
+
+    /* =========================================================================
+       3. 视图容器与触感切页动效
+       ========================================================================= */
+    .main-content {
+      flex: 1;
+      padding: 14px 16px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-gap);
+    }
+
+    .view-section {
+      display: none;
+      flex-direction: column;
+      gap: var(--space-gap);
+    }
+
+    .view-section.active {
+      display: flex;
+      animation: viewEnter var(--motion-duration) var(--motion-ease) both;
+    }
+
+    @keyframes viewEnter {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 6px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    /* =========================================================================
+       4. 搜索、故事环分类条与暗调分类纹理
+       ========================================================================= */
+    .search-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 36px 0 38px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-1);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color var(--motion-duration) var(--motion-ease), background var(--motion-duration) var(--motion-ease);
+    }
+
+    .search-input:focus {
+      background: var(--surface-2);
+      border-color: var(--accent);
+    }
+
+    .search-icon-left {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 10px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      color: var(--text-muted);
+      display: none;
+      place-items: center;
+      font-size: 14px;
+    }
+
+    .search-clear-btn.visible {
+      display: grid;
+    }
+
+    .story-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px 2px 8px;
+      scrollbar-width: none;
+    }
+
+    .story-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .story-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      min-width: 62px;
+      transition: transform var(--motion-duration) var(--motion-ease);
+    }
+
+    .story-chip:active {
+      transform: scale(0.95);
+    }
+
+    .story-ring {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      padding: 2px;
+      background: var(--border-hairline);
+      display: grid;
+      place-items: center;
+      transition: background var(--motion-duration) var(--motion-ease), transform var(--motion-duration) var(--motion-ease);
+    }
+
+    .story-chip.active .story-ring {
+      background: var(--accent-ring);
+      transform: translate3d(0, -1px, 0);
+    }
+
+    .story-ring-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      background: var(--surface-1);
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      transition: color var(--motion-duration) var(--motion-ease), background var(--motion-duration) var(--motion-ease);
+    }
+
+    .story-chip.active .story-ring-inner {
+      background: var(--surface-2);
+      color: var(--text-primary);
+    }
+
+    .story-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .story-chip.active .story-label {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .category-banner {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-hairline);
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+      background: var(--surface-1);
+    }
+
+    .category-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .tex-errand::before {
+      background: radial-gradient(circle at 85% 25%, rgba(52, 199, 89, 0.24), transparent 60%),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 8px);
+    }
+
+    .tex-secondhand::before {
+      background: radial-gradient(circle at 85% 25%, rgba(79, 124, 255, 0.24), transparent 60%),
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 8px);
+    }
+
+    .tex-carpool::before {
+      background: radial-gradient(circle at 85% 25%, rgba(255, 159, 10, 0.22), transparent 60%),
+        radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 12px 12px;
+    }
+
+    .tex-buddy::before {
+      background: radial-gradient(circle at 85% 25%, rgba(155, 107, 255, 0.24), transparent 60%),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 16px 16px, 16px 16px;
+    }
+
+    .tex-lostfound::before {
+      background: radial-gradient(circle at 85% 25%, rgba(226, 107, 168, 0.24), transparent 60%),
+        repeating-radial-gradient(circle at 90% 50%, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 9px);
+    }
+
+    .tex-event::before {
+      background: radial-gradient(circle at 85% 25%, rgba(90, 200, 250, 0.22), transparent 60%),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 7px);
+    }
+
+    .banner-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .banner-icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .banner-title {
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .banner-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .sub-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-1);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all var(--motion-duration) var(--motion-ease);
+    }
+
+    .seg-btn.active {
+      background: var(--surface-3);
+      color: var(--text-primary);
+    }
+
+    /* =========================================================================
+       5. 卡片、跑腿路线、表单、个人主页与设置控件
+       ========================================================================= */
+    .feed-card {
+      background: var(--surface-1);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: var(--space-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color var(--motion-duration) var(--motion-ease);
+    }
+
+    .feed-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .card-accent-strip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      opacity: 0.75;
+    }
+
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-2);
+      border: 1px solid var(--border-hairline);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .status-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .status-pill.accepted {
+      background: rgba(52, 199, 89, 0.14);
+      color: var(--success);
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 650;
+      line-height: 1.4;
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .errand-route-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+
+    .errand-route-path {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .errand-reward {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .card-meta-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border-hairline);
+      flex-wrap: wrap;
+    }
+
+    .card-actions-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .action-chip {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-2);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all var(--motion-duration) var(--motion-ease);
+    }
+
+    .action-chip:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .action-chip.active {
+      background: var(--accent-soft);
+      border-color: rgba(79, 124, 255, 0.35);
+      color: var(--accent);
+    }
+
+    .action-chip.primary-accept {
+      background: rgba(52, 199, 89, 0.14);
+      border-color: rgba(52, 199, 89, 0.35);
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .panel-card {
+      background: var(--surface-1);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: var(--space-card);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-heading {
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .panel-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .form-control {
+      width: 100%;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-2);
+      color: var(--text-primary);
+      padding: 10px 12px;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color var(--motion-duration) var(--motion-ease);
+    }
+
+    .form-control:focus {
+      border-color: var(--accent);
+    }
+
+    textarea.form-control {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-solid {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-outline {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-danger-outline {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 69, 58, 0.35);
+      background: rgba(255, 69, 58, 0.1);
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .profile-top-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .avatar-frame {
+      width: 72px;
+      height: 72px;
+      border-radius: 24px;
+      padding: 2.5px;
+      background: var(--accent-ring);
+      flex-shrink: 0;
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 21.5px;
+      object-fit: cover;
+      background: var(--surface-2);
+      display: block;
+    }
+
+    .stats-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      text-align: center;
+      transition: border-color var(--motion-duration) var(--motion-ease);
+    }
+
+    .stat-box.clickable {
+      cursor: pointer;
+    }
+
+    .stat-box.clickable:hover {
+      border-color: var(--border-strong);
+    }
+
+    .stat-num {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .stat-lbl {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-hairline);
+      flex-wrap: wrap;
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      transition: 0.16s;
+      border-radius: 999px;
+    }
+
+    .switch-slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 2px;
+      bottom: 2px;
+      background-color: #ffffff;
+      transition: 0.16s;
+      border-radius: 50%;
+    }
+
+    .switch input:checked + .switch-slider {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .switch input:checked + .switch-slider:before {
+      transform: translate3d(20px, 0, 0);
+    }
+
+    /* =========================================================================
+       6. 底部 5 核心 Tab 导航栏（广场、论坛、建议箱、收付、我的）
+       ========================================================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+      width: 100%;
+      max-width: 680px;
+      height: 64px;
+      background: rgba(11, 12, 14, 0.96);
+      border-top: 1px solid var(--border-hairline);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 35;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 500;
+      position: relative;
+      transition: color var(--motion-duration) var(--motion-ease);
+    }
+
+    .nav-item.active {
+      color: var(--text-primary);
+      font-weight: 650;
+    }
+
+    .nav-item.active::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 24px;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--accent-ring);
+    }
+
+    /* =========================================================================
+       7. 模态框与 Toast 提示
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.76);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: viewEnter var(--motion-duration) var(--motion-ease) both;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--surface-1);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translate3d(-50%, -10px, 0);
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      z-index: 80;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    /* =========================================================================
+       8. 可自由拖拽的美少女精灵“向向”与智能聊天面板
+       ========================================================================= */
+    .xiang-float-root {
+      position: fixed;
+      left: 18px;
+      bottom: 84px;
+      z-index: 50;
+      touch-action: none;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      will-change: left, top;
+    }
+
+    .xiang-float-root.hidden {
+      display: none;
+    }
+
+    .xiang-mascot-btn {
+      width: 74px;
+      height: 82px;
+      border-radius: 24px;
+      background: radial-gradient(circle at 50% 28%, rgba(155, 107, 255, 0.24), rgba(18, 20, 24, 0.96) 72%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      display: grid;
+      place-items: center;
+      position: relative;
+      cursor: grab;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .xiang-mascot-btn:active {
+      cursor: grabbing;
+      transform: scale(0.96);
+      border-color: rgba(155, 107, 255, 0.55);
+    }
+
+    .xiang-mascot-float {
+      animation: xiangIdleFloat 3.4s ease-in-out infinite;
+      display: grid;
+      place-items: center;
+    }
+
+    @keyframes xiangIdleFloat {
+      0%, 100% {
+        transform: translate3d(0, 0, 0);
+      }
+      50% {
+        transform: translate3d(0, -4px, 0);
+      }
+    }
+
+    .xiang-sparkle {
+      position: absolute;
+      top: 6px;
+      right: 7px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ffb3e6;
+      box-shadow: 0 0 8px #ff85d5;
+      animation: xiangPulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes xiangPulse {
+      0%, 100% {
+        opacity: 0.55;
+        transform: scale(0.9);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.16);
+      }
+    }
+
+    .xiang-tag-pill {
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(18, 20, 24, 0.94);
+      border: 1px solid var(--border-hairline);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+      cursor: grab;
+    }
+
+    .xiang-chat-panel {
+      position: fixed;
+      width: min(350px, calc(100vw - 24px));
+      max-height: min(470px, calc(100dvh - 110px));
+      background: #12141a;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.68);
+      z-index: 55;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .xiang-chat-panel.open {
+      display: flex;
+      animation: viewEnter var(--motion-duration) var(--motion-ease) both;
+    }
+
+    .xiang-chat-head {
+      padding: 11px 13px;
+      background: #171a22;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .xiang-chat-title {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .xiang-chat-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .xiang-chat-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .xiang-icon-btn {
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 8px;
+      background: var(--surface-3);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .xiang-icon-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .xiang-quick-prompts {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: #14171e;
+      scrollbar-width: none;
+    }
+
+    .xiang-quick-prompts::-webkit-scrollbar {
+      display: none;
+    }
+
+    .xiang-prompt-chip {
+      flex-shrink: 0;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-2);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .xiang-prompt-chip:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .xiang-chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-height: 170px;
+    }
+
+    .xiang-msg {
+      max-width: 85%;
+      padding: 8px 11px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      line-height: 1.54;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .xiang-msg.bot {
+      align-self: flex-start;
+      background: #1b1f29;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      border-bottom-left-radius: 4px;
+    }
+
+    .xiang-msg.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .xiang-msg-time {
+      display: block;
+      font-size: 10px;
+      opacity: 0.65;
+      margin-top: 3px;
+    }
+
+    .xiang-chat-form {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 11px;
+      border-top: 1px solid var(--border-hairline);
+      background: #171a22;
+    }
+
+    .xiang-chat-input {
+      flex: 1;
+      height: 36px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-1);
+      padding: 0 12px;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .xiang-chat-input:focus {
+      border-color: var(--accent);
+    }
+
+    .xiang-send-btn {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- 顶部栏（含“聊向向”、“设置”入口与“+ 发布”） -->
+    <header class="top-header">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <div class="brand-mark-inner">C</div>
+        </div>
+        <div class="brand-titles">
+          <span class="brand-name">Campus</span>
+          <span class="brand-tag" id="headerSubTag">暗黑极简空间 · 向向陪伴中</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn-ghost-sm" id="headerChatXiangBtn">
+          <span>聊向向</span>
+        </button>
+        <button type="button" class="btn-ghost-sm" id="headerSettingsBtn" aria-label="打开设置">
+          <span>设置</span>
+        </button>
+        <button type="button" class="btn-publish" id="openPublishModalBtn">
+          <span>+ 发布</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主内容区域（广场、论坛、建议箱、收付、我的、设置） -->
+    <main class="main-content">
+      <!-- 1. 广场（含跑腿接单/发布、分类图标、暗调纹理、动态流/架构与分布切换） -->
+      <section class="view-section active" id="view-square" aria-label="广场">
+        <div class="search-row">
+          <span class="search-icon-left" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input type="search" id="squareSearchInput" class="search-input" placeholder="搜索跑腿、二手出清、拼车、搭子、寻物或活动..." />
+          <button type="button" class="search-clear-btn" id="squareSearchClearBtn" aria-label="清除搜索">×</button>
+        </div>
+
+        <div class="story-strip" id="squareCategoryStrip" role="tablist" aria-label="广场分类"></div>
+
+        <div class="category-banner tex-errand" id="squareCategoryBanner"></div>
+
+        <div class="sub-toolbar">
+          <div class="seg-group" role="group" aria-label="广场视图切换">
+            <button type="button" class="seg-btn active" data-square-mode="feed">动态流</button>
+            <button type="button" class="seg-btn" data-square-mode="overview">架构与分布</button>
+          </div>
+          <span class="panel-sub" id="squareResultCount">共 0 条动态</span>
+        </div>
+
+        <div id="squareFeedContainer" style="display:flex;flex-direction:column;gap:var(--space-gap);"></div>
+        <div id="squareOverviewContainer" style="display:none;flex-direction:column;gap:var(--space-gap);"></div>
+      </section>
+
+      <!-- 2. 校园论坛 -->
+      <section class="view-section" id="view-forum" aria-label="校园论坛">
+        <div class="panel-card">
+          <div class="card-header-row">
+            <div>
+              <div class="panel-heading">校园论坛</div>
+              <div class="panel-sub">精简话题分区，支持点赞、楼层评论与快速发帖</div>
+            </div>
+            <div class="seg-group">
+              <button type="button" class="seg-btn active" data-forum-sort="latest">最新</button>
+              <button type="button" class="seg-btn" data-forum-sort="hot">最热</button>
+            </div>
+          </div>
+
+          <div class="story-strip" id="forumTopicStrip" style="padding-bottom:2px;"></div>
+
+          <form id="forumPostForm" style="display:flex;flex-direction:column;gap:8px;padding-top:4px;border-top:1px solid var(--border-hairline);">
+            <div class="grid-2">
+              <select id="forumTopicSelect" class="form-control">
+                <option value="日常树洞">日常树洞</option>
+                <option value="课程学习">课程学习</option>
+                <option value="宿舍生活">宿舍生活</option>
+              </select>
+              <input type="text" id="forumTitleInput" class="form-control" placeholder="帖子标题（必填）" required />
+            </div>
+            <textarea id="forumContentInput" class="form-control" placeholder="分享想法、提问或宿舍日常..." required></textarea>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="submit" class="btn-solid">发表讨论</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="forumThreadList" style="display:flex;flex-direction:column;gap:var(--space-gap);"></div>
+      </section>
+
+      <!-- 3. 建议箱（匿名开关、状态流转与草稿自动保存） -->
+      <section class="view-section" id="view-suggestions" aria-label="建议箱">
+        <div class="panel-card">
+          <div class="panel-heading">校园建议箱</div>
+          <div class="panel-sub">支持匿名提交、状态流转与草稿自动保存</div>
+
+          <form id="suggestionForm" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="form-group">
+              <label class="form-label" for="suggestionTitleInput">建议主题</label>
+              <input type="text" id="suggestionTitleInput" class="form-control" placeholder="例如：延长图书馆部分自习区开放时间" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="suggestionBodyInput">详细说明</label>
+              <textarea id="suggestionBodyInput" class="form-control" maxlength="400" placeholder="描述现状、痛点与可落地的改进建议..." required></textarea>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="panel-sub" id="suggestionDraftHint">草稿已自动保存</span>
+                <span class="panel-sub" id="suggestionCharCount">0 / 400</span>
+              </div>
+            </div>
+            <div class="card-header-row">
+              <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-secondary);cursor:pointer;">
+                <input type="checkbox" id="suggestionAnonCheckbox" />
+                <span>匿名提交此建议</span>
+              </label>
+              <div class="card-actions-bar">
+                <button type="button" class="btn-outline" id="clearSuggestionDraftBtn">清空草稿</button>
+                <button type="submit" class="btn-solid">提交建议</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="sub-toolbar">
+          <div class="seg-group" id="suggestionStatusFilter">
+            <button type="button" class="seg-btn active" data-s-status="全部">全部</button>
+            <button type="button" class="seg-btn" data-s-status="已提交">已提交</button>
+            <button type="button" class="seg-btn" data-s-status="处理中">处理中</button>
+            <button type="button" class="seg-btn" data-s-status="已采纳">已采纳</button>
+          </div>
+        </div>
+
+        <div id="suggestionList" style="display:flex;flex-direction:column;gap:var(--space-gap);"></div>
+      </section>
+
+      <!-- 4. 收付绑定 -->
+      <section class="view-section" id="view-wallet" aria-label="收付绑定">
+        <div class="panel-card">
+          <div class="card-header-row">
+            <div>
+              <div class="panel-heading">客户支付与收款绑定</div>
+              <div class="panel-sub">管理支付渠道与收款结算账户、单笔限额及模拟结算</div>
+            </div>
+            <span class="status-pill" id="walletLimitBadge">单笔限额 ¥2,000</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="stat-box">
+              <div class="stat-num" id="walletTotalSettled">¥0.00</div>
+              <div class="stat-lbl">累计结算金额</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="walletBoundCount">0 个</div>
+              <div class="stat-lbl">已绑定账户数</div>
+            </div>
+          </div>
+
+          <form id="walletBindForm" class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="walletRoleSelect">账户用途</label>
+              <select id="walletRoleSelect" class="form-control">
+                <option value="客户支付">客户支付</option>
+                <option value="收款结算">收款结算</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="walletChannelSelect">渠道类型</label>
+              <select id="walletChannelSelect" class="form-control">
+                <option value="微信支付">微信支付</option>
+                <option value="支付宝">支付宝</option>
+                <option value="银行卡结算">银行卡结算</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="walletAccountInput">账户标识 / 尾号</label>
+              <input type="text" id="walletAccountInput" class="form-control" placeholder="例如：校园结算卡尾号 8824" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="walletLimitSelect">单笔交易限额</label>
+              <select id="walletLimitSelect" class="form-control">
+                <option value="500">¥500</option>
+                <option value="2000" selected>¥2,000</option>
+                <option value="5000">¥5,000</option>
+              </select>
+            </div>
+            <div style="grid-column:1 / -1;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-outline" id="quickSettleBtn">发起 ¥25.00 模拟结算</button>
+              <button type="submit" class="btn-solid">添加绑定账户</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-heading">已绑定账户列表</div>
+          <div id="walletAccountsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-heading">近期收付结算记录</div>
+          <div id="walletRecordsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </section>
+
+      <!-- 5. 个人主页（含资料编辑、相册 Canvas 压缩换头像、统计快捷跳转与我的发布/收藏） -->
+      <section class="view-section" id="view-profile" aria-label="个人主页">
+        <div class="panel-card">
+          <div class="profile-top-row">
+            <div class="avatar-frame">
+              <img id="profileAvatarImg" class="avatar-img" alt="个人头像" />
+            </div>
+            <div style="flex:1;min-width:180px;">
+              <div style="font-size:17px;font-weight:700;" id="profileDisplayName">林晚星</div>
+              <div class="panel-sub" id="profileDisplayBio">计算机与设计双修 · 喜欢安静自习与校园跑腿互助</div>
+              <div class="card-actions-bar" style="margin-top:8px;">
+                <button type="button" class="btn-outline" id="pickAlbumAvatarBtn">从相册换头像</button>
+                <button type="button" class="btn-outline" id="resetDefaultAvatarBtn">恢复默认头像</button>
+                <button type="button" class="btn-outline" id="profileJumpSettingsBtn">前往设置</button>
+                <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" />
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-grid-3">
+            <button type="button" class="stat-box clickable" data-stat-jump="mine">
+              <div class="stat-num" id="statMyPosts">0</div>
+              <div class="stat-lbl">我的发布</div>
+            </button>
+            <button type="button" class="stat-box clickable" data-stat-jump="bookmarks">
+              <div class="stat-num" id="statBookmarks">0</div>
+              <div class="stat-lbl">已收藏</div>
+            </button>
+            <button type="button" class="stat-box clickable" data-stat-jump="errands">
+              <div class="stat-num" id="statAcceptedErrands">0</div>
+              <div class="stat-lbl">已接跑腿</div>
+            </button>
+          </div>
+
+          <form id="profileEditForm" style="display:flex;flex-direction:column;gap:10px;padding-top:6px;border-top:1px solid var(--border-hairline);">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="profileNicknameInput">昵称</label>
+                <input type="text" id="profileNicknameInput" class="form-control" maxlength="20" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="profileMajorInput">院系 / 年级</label>
+                <input type="text" id="profileMajorInput" class="form-control" maxlength="28" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profileBioInput">个人简介</label>
+              <input type="text" id="profileBioInput" class="form-control" maxlength="80" />
+            </div>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="submit" class="btn-solid">保存资料</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-card" id="profileContentCard">
+          <div class="card-header-row">
+            <div class="panel-heading">我的发布与收藏</div>
+            <div class="seg-group" id="profileTabGroup">
+              <button type="button" class="seg-btn active" data-p-tab="mine">我的发布</button>
+              <button type="button" class="seg-btn" data-p-tab="bookmarks">我的收藏</button>
+              <button type="button" class="seg-btn" data-p-tab="errands">已接跑腿</button>
+            </div>
+          </div>
+          <div id="profileItemsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </section>
+
+      <!-- 6. 设置 -->
+      <section class="view-section" id="view-settings" aria-label="设置">
+        <div class="panel-card">
+          <div class="card-header-row">
+            <div>
+              <div class="panel-heading">账号绑定（微信 &amp; 手机号）</div>
+              <div class="panel-sub">绑定微信与手机号后可提升校园跑腿与交易沟通可信度</div>
+            </div>
+            <button type="button" class="btn-outline" id="backFromSettingsBtn">返回广场</button>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-size:13.5px;font-weight:600;">绑定微信</div>
+              <div class="panel-sub" id="wechatBindStatusText">未绑定微信</div>
+            </div>
+            <div class="card-actions-bar">
+              <button type="button" class="btn-outline" id="openWechatBindBtn">绑定 / 修改微信</button>
+              <button type="button" class="btn-danger-outline" id="unbindWechatBtn">解绑</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-size:13.5px;font-weight:600;">绑定手机号</div>
+              <div class="panel-sub" id="phoneBindStatusText">未绑定手机号</div>
+            </div>
+            <div class="card-actions-bar">
+              <button type="button" class="btn-outline" id="openPhoneBindBtn">绑定 / 更换手机</button>
+              <button type="button" class="btn-danger-outline" id="unbindPhoneBtn">解绑</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-heading">界面、动效与“向向”精灵设置</div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-size:13.5px;font-weight:600;">显示向向美少女精灵</div>
+              <div class="panel-sub">支持全屏自由拖拽停放任意位置，点击即可聊天</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="settingXiangVisible" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-size:13.5px;font-weight:600;">减弱动效</div>
+              <div class="panel-sub">减少切页与精灵浮动动画（自动兼容系统减弱动效偏好）</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="settingReducedMotion" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-size:13.5px;font-weight:600;">列表显示密度</div>
+              <div class="panel-sub">切换舒适留白或紧凑信息排列</div>
+            </div>
+            <select id="settingDensitySelect" class="form-control" style="width:auto;min-width:118px;padding:7px 10px;">
+              <option value="comfortable">舒适模式</option>
+              <option value="compact">紧凑模式</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-size:13.5px;font-weight:600;">建议箱默认匿名</div>
+              <div class="panel-sub">提交新建议时默认勾选匿名</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="settingDefaultAnon" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-size:13.5px;font-weight:600;">向向精灵位置与对话</div>
+              <div class="panel-sub" id="settingXiangCoordText">坐标与聊天历史自动持久化</div>
+            </div>
+            <div class="card-actions-bar">
+              <button type="button" class="btn-outline" id="resetXiangPositionBtn">复位向向位置</button>
+              <button type="button" class="btn-outline" id="clearXiangHistoryBtn">清空向向聊天</button>
+            </div>
+          </div>
+
+          <div style="padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:13.5px;font-weight:600;">向向智能回复接口（可选 · 失败自动回退本地日常推理引擎）</div>
+            <div class="grid-2">
+              <input type="url" id="xiangApiUrlInput" class="form-control" placeholder="可选：OpenAI 或 Gemini 兼容接口 URL" />
+              <input type="password" id="xiangApiKeyInput" class="form-control" autocomplete="off" placeholder="可选：API Key（留空即纯本地日常推理）" />
+            </div>
+            <div class="card-header-row">
+              <span class="panel-sub" id="xiangBrainModeLabel">当前：本地日常主动追问 + 意图推理引擎</span>
+              <button type="button" class="btn-solid" id="saveXiangBrainBtn">保存向向大脑配置</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-heading">JSON 数据备份、导入与重置</div>
+          <div class="panel-sub">导出完整 JSON 备份文件，或粘贴/导入 JSON 恢复本地数据</div>
+
+          <div class="card-actions-bar">
+            <button type="button" class="btn-outline" id="exportJsonBackupBtn">导出 JSON 备份</button>
+            <button type="button" class="btn-outline" id="triggerImportJsonBtn">导入 JSON 备份</button>
+            <input type="file" id="importJsonFileInput" accept="application/json,.json" style="display:none;" />
+            <button type="button" class="btn-danger-outline" id="confirmResetAllBtn">重置全部数据</button>
+          </div>
+
+          <textarea id="jsonBackupArea" class="form-control" placeholder="点击“导出 JSON 备份”生成快照，或在此粘贴 JSON 后点击“应用文本快照”"></textarea>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" class="btn-outline" id="applyJsonTextBtn">应用文本快照</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部 5 核心 Tab 导航栏（广场、论坛、建议箱、收付、我的） -->
+    <nav class="bottom-nav" aria-label="主导航">
+      <button type="button" class="nav-item active" data-view="square">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+        <span>广场</span>
+      </button>
+      <button type="button" class="nav-item" data-view="forum">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span>论坛</span>
+      </button>
+      <button type="button" class="nav-item" data-view="suggestions">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M9 18h6"></path>
+          <path d="M10 22h4"></path>
+          <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path>
+        </svg>
+        <span>建议箱</span>
+      </button>
+      <button type="button" class="nav-item" data-view="wallet">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+          <line x1="2" y1="10" x2="22" y2="10"></line>
+        </svg>
+        <span>收付</span>
+      </button>
+      <button type="button" class="nav-item" data-view="profile">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span>我的</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 发布模态框（含跑腿取件/送达/赏金字段与字数统计） -->
+  <div class="modal-backdrop" id="publishModalBackdrop" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="card-header-row">
+        <div class="panel-heading">发布广场动态 / 跑腿单</div>
+        <button type="button" class="xiang-icon-btn" id="closePublishModalBtn">×</button>
+      </div>
+
+      <form id="publishPostForm" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="form-group">
+          <label class="form-label" for="publishCategorySelect">分类</label>
+          <select id="publishCategorySelect" class="form-control">
+            <option value="跑腿">跑腿</option>
+            <option value="二手出清">二手出清</option>
+            <option value="拼车拼单">拼车拼单</option>
+            <option value="找搭子">找搭子</option>
+            <option value="寻物招领">寻物招领</option>
+            <option value="校园活动">校园活动</option>
+          </select>
+        </div>
+
+        <div id="errandExtraFields" class="grid-2" style="display:grid;">
+          <div class="form-group">
+            <label class="form-label" for="errandPickupInput">取件 / 起点</label>
+            <input type="text" id="errandPickupInput" class="form-control" placeholder="例如：东区快递站 2 号柜" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="errandDropoffInput">送达 / 终点</label>
+            <input type="text" id="errandDropoffInput" class="form-control" placeholder="例如：南区 6 栋宿舍楼下" />
+          </div>
+          <div class="form-group" style="grid-column:1 / -1;">
+            <label class="form-label" for="errandRewardInput">跑腿赏金</label>
+            <input type="text" id="errandRewardInput" class="form-control" placeholder="例如：¥8" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="publishTitleInput">标题</label>
+          <input type="text" id="publishTitleInput" class="form-control" maxlength="80" placeholder="简明写出需求或分享内容" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="publishDescInput">详细说明</label>
+          <textarea id="publishDescInput" class="form-control" maxlength="500" placeholder="补充时间要求、物品细节或对接暗号..." required></textarea>
+          <div style="display:flex;justify-content:flex-end;">
+            <span class="panel-sub" id="publishDescCount">0 / 500</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="publishMetaInput">补充备注（地点 / 价格 / 时段）</label>
+          <input type="text" id="publishMetaInput" class="form-control" placeholder="例如：今晚 20:00 前 · 暗号星光" />
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button type="button" class="btn-outline" id="cancelPublishBtn">取消</button>
+          <button type="submit" class="btn-solid">确认发布</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 帖子详情模态框、绑定微信/手机号、二次确认模态框 -->
+  <div class="modal-backdrop" id="actionModalBackdrop" aria-hidden="true">
+    <div class="modal-sheet" id="actionModalSheet"></div>
+  </div>
+
+  <!-- 美少女精灵“向向”（双马尾、星光发饰、制服领结、暗调光晕 · 全屏自由拖拽） -->
+  <div class="xiang-float-root" id="xiangFloatRoot" title="按住拖拽移动，点击与向向聊天">
+    <button type="button" class="xiang-mascot-btn" id="xiangMascotTrigger" aria-label="与美少女精灵向向聊天">
+      <span class="xiang-sparkle" aria-hidden="true"></span>
+      <span class="xiang-mascot-float">
+        <svg width="56" height="64" viewBox="0 0 64 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 22C8 23 5 36 9 48C11 52 15 52 16 47C15 39 17 32 21 28Z" fill="#7C5CFF"/>
+          <path d="M46 22C56 23 59 36 55 48C53 52 49 52 48 47C49 39 47 32 43 28Z" fill="#7C5CFF"/>
+          <path d="M19 54C19 48 25 45 32 45C39 45 45 48 45 54L47 68H17L19 54Z" fill="#232836" stroke="#9BA8FF" stroke-width="1.4"/>
+          <path d="M27 50L32 53L37 50L35 55L32 54L29 55L27 50Z" fill="#FF7AC6"/>
+          <rect x="19" y="15" width="26" height="28" rx="13" fill="#FFE4D6"/>
+          <ellipse cx="23.5" cy="31" rx="2.8" ry="1.6" fill="#FF8AB8" opacity="0.65"/>
+          <ellipse cx="40.5" cy="31" rx="2.8" ry="1.6" fill="#FF8AB8" opacity="0.65"/>
+          <circle cx="26.5" cy="27.5" r="2.7" fill="#1A1D26"/>
+          <circle cx="27.4" cy="26.5" r="1" fill="#FFFFFF"/>
+          <circle cx="37.5" cy="27.5" r="2.7" fill="#1A1D26"/>
+          <circle cx="38.4" cy="26.5" r="1" fill="#FFFFFF"/>
+          <path d="M29.8 33.5C31.1 35.2 32.9 35.2 34.2 33.5" stroke="#C85A7C" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M19 25C19 15 25 11 32 11C39 11 45 15 45 25C42 20 39 18 36 23C34 18 30 18 28 23C25 18 22 20 19 25Z" fill="#6A4BFF"/>
+          <path d="M41 13L42.3 15.8L45 17L42.3 18.2L41 21L39.7 18.2L37 17L39.7 15.8L41 13Z" fill="#FFD166"/>
+        </svg>
+      </span>
+    </button>
+    <span class="xiang-tag-pill" id="xiangDragPill">向向 · 拖我</span>
+  </div>
+
+  <!-- 向向智能聊天面板 -->
+  <aside class="xiang-chat-panel" id="xiangChatPanel" aria-label="与向向聊天">
+    <div class="xiang-chat-head">
+      <div>
+        <div class="xiang-chat-title">向向 · 校园美少女精灵</div>
+        <div class="xiang-chat-sub" id="xiangChatSub">日常主动追问 · 多维意图推理</div>
+      </div>
+      <div class="xiang-chat-head-actions">
+        <button type="button" class="xiang-icon-btn" id="xiangBrainBadge">日常推理</button>
+        <button type="button" class="xiang-icon-btn" id="xiangClearChatQuick">清空</button>
+        <button type="button" class="xiang-icon-btn" id="xiangCloseChatBtn" aria-label="关闭聊天">×</button>
+      </div>
+    </div>
+
+    <div class="xiang-quick-prompts">
+      <button type="button" class="xiang-prompt-chip" data-prompt="今天有哪些跑腿单？怎么接单或发布跑腿？">跑腿接单与发布</button>
+      <button type="button" class="xiang-prompt-chip" data-prompt="帮我看看二手出清、拼车或找搭子有什么信息">查二手/拼车/搭子</button>
+      <button type="button" class="xiang-prompt-chip" data-prompt="今天有点累和焦虑，陪我聊聊吧">心情倾诉与安慰</button>
+      <button type="button" class="xiang-prompt-chip" data-prompt="怎么绑定微信、手机号，或者导出 JSON 备份？">绑定与备份说明</button>
+    </div>
+
+    <div class="xiang-chat-messages" id="xiangChatMessages"></div>
+
+    <form class="xiang-chat-form" id="xiangChatForm">
+      <input type="text" id="xiangChatInput" class="xiang-chat-input" placeholder="和向向聊日常、查跑腿或问功能..." autocomplete="off" required />
+      <button type="submit" class="xiang-send-btn">发送</button>
+    </form>
+  </aside>
+
+  <script>
+    /* =========================================================================
+       9. 数据结构、安全默认值与 LocalStorage 节流/防抖持久化引擎
+       ========================================================================= */
+    const STORAGE_KEY = "CAMPUS_INSTAGRAM_DARK_XIANG_STATE_V4";
+    const DRAFT_KEY = "CAMPUS_SUGGESTION_DRAFT_V1";
+
+    const SQUARE_CATEGORIES = ["全部", "跑腿", "二手出清", "拼车拼单", "找搭子", "寻物招领", "校园活动"];
+    const FORUM_TOPICS = ["全部", "日常树洞", "课程学习", "宿舍生活"];
+    const SUGGESTION_FLOW = ["已提交", "处理中", "已采纳"];
+
+    const DEFAULT_AVATAR_SVG =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1E2538"/>
+              <stop offset="100%" stop-color="#12141B"/>
+            </linearGradient>
+          </defs>
+          <rect width="160" height="160" rx="44" fill="url(#g)"/>
+          <circle cx="80" cy="64" r="24" fill="#8EA8FF" opacity="0.9"/>
+          <path d="M36 132c6-22 24-34 44-34s38 12 44 34" fill="#5B7CFA" opacity="0.85"/>
+        </svg>`
+      );
+
+    function createDefaultState() {
+      return {
+        activeView: "square",
+        squareCategory: "全部",
+        squareSearch: "",
+        squareMode: "feed",
+        forumTopic: "全部",
+        forumSort: "latest",
+        suggestionFilter: "全部",
+        profileTab: "mine",
+        squarePosts: [
+          {
+            id: "p-errand-1",
+            category: "跑腿",
+            title: "东区菜鸟驿站帮取 2 号柜中件快递",
+            desc: "取件码尾号 5920，送至南区 6 栋宿管台即可，今晚 21:00 前送达。",
+            pickup: "东区菜鸟驿站",
+            dropoff: "南区 6 栋宿管台",
+            reward: "¥8",
+            status: "待接单",
+            acceptedByMe: false,
+            meta: "今晚 21:00 前 · 暗号：青柠",
+            secret: "暗号：青柠（对接时出示取件尾号）",
+            author: "林晚星",
+            isMine: true,
+            likes: 14,
+            liked: false,
+            bookmarked: true,
+            reposts: 2,
+            reposted: false,
+            retracted: false
+          },
+          {
+            id: "p-errand-2",
+            category: "跑腿",
+            title: "图书馆北门带一杯冰美式到理科楼 402",
+            desc: "少冰无糖，顺路帮忙带一下，到门口发消息即可。",
+            pickup: "图书馆北门咖啡角",
+            dropoff: "理科楼 402 门口",
+            reward: "¥6",
+            status: "待接单",
+            acceptedByMe: false,
+            meta: "15:30 左右 · 暗号：晨光",
+            secret: "暗号：晨光（少冰无糖）",
+            author: "苏沐",
+            isMine: false,
+            likes: 9,
+            liked: false,
+            bookmarked: false,
+            reposts: 1,
+            reposted: false,
+            retracted: false
+          },
+          {
+            id: "p-second-1",
+            category: "二手出清",
+            title: "九五新铝制笔记本升降支架，稳固不晃",
+            desc: "换了外接显示器闲置，边缘无磕碰，附收纳袋，校内面交。",
+            pickup: "",
+            dropoff: "",
+            reward: "",
+            status: "",
+            acceptedByMe: false,
+            meta: "¥45 · 东区宿舍 · 暗号：铝架",
+            secret: "暗号：铝架（支持当场验货）",
+            author: "周屿",
+            isMine: false,
+            likes: 21,
+            liked: true,
+            bookmarked: true,
+            reposts: 3,
+            reposted: false,
+            retracted: false
+          },
+          {
+            id: "p-carpool-1",
+            category: "拼车拼单",
+            title: "周六上午 08:30 校东门拼车去机场 T2",
+            desc: "已约好网约车，还差 2 位同学均摊费用，双肩包或小登机箱优先。",
+            pickup: "",
+            dropoff: "",
+            reward: "",
+            status: "",
+            acceptedByMe: false,
+            meta: "约 ¥28/人 · 校东门 · 暗号：早班机",
+            secret: "暗号：早班机（提前 10 分钟集合）",
+            author: "陈默",
+            isMine: false,
+            likes: 16,
+            liked: false,
+            bookmarked: false,
+            reposts: 4,
+            reposted: false,
+            retracted: false
+          },
+          {
+            id: "p-buddy-1",
+            category: "找搭子",
+            title: "晚间自习室 50+10 专注搭子，长期互督",
+            desc: "每晚 19:00 至 22:00 安静刷题与写论文，不闲聊，欢迎固定搭子。",
+            pickup: "",
+            dropoff: "",
+            reward: "",
+            status: "",
+            acceptedByMe: false,
+            meta: "图书馆 4F · 每晚 19:00 · 暗号：番茄",
+            secret: "暗号：番茄（50 分钟专注 + 10 分钟休息）",
+            author: "林晚星",
+            isMine: true,
+            likes: 29,
+            liked: false,
+            bookmarked: true,
+            reposts: 5,
+            reposted: false,
+            retracted: false
+          },
+          {
+            id: "p-lost-1",
+            category: "寻物招领",
+            title: "一餐二楼靠窗位遗落黑色无线耳机盒",
+            desc: "耳机盒带浅灰色硅胶套，已交至一楼服务台暂存，失主可核对序列。",
+            pickup: "",
+            dropoff: "",
+            reward: "",
+            status: "",
+            acceptedByMe: false,
+            meta: "一餐 1F 服务台 · 暗号：耳机",
+            secret: "暗号：耳机（报出盒内指示灯状态即可）",
+            author: "许知意",
+            isMine: false,
+            likes: 18,
+            liked: false,
+            bookmarked: false,
+            reposts: 6,
+            reposted: false,
+            retracted: false
+          },
+          {
+            id: "p-event-1",
+            category: "校园活动",
+            title: "本周五晚黑匣子小剧场·独立影像放映交流",
+            desc: "包含三部校园短片与映后创作对谈，座位有限，凭校园卡入场。",
+            pickup: "",
+            dropoff: "",
+            reward: "",
+            status: "",
+            acceptedByMe: false,
+            meta: "周五 19:30 · 小剧场 · 暗号：胶片",
+            secret: "暗号：胶片（19:15 开放检票）",
+            author: "社团联",
+            isMine: false,
+            likes: 34,
+            liked: true,
+            bookmarked: true,
+            reposts: 7,
+            reposted: false,
+            retracted: false
+          }
+        ],
+        forumThreads: [
+          {
+            id: "f-1",
+            topic: "日常树洞",
+            title: "期末周把任务拆成 25 分钟小块，焦虑感真的少了一半",
+            content: "以前总想着一口气写完一整章报告，结果拖到很晚还自责。现在只定一个小目标，动笔就赢了。",
+            author: "林晚星",
+            time: "18 分钟前",
+            likes: 26,
+            liked: false,
+            comments: [
+              { id: "c-1", author: "苏沐", text: "赞同！先启动比追求完美重要太多了。" },
+              { id: "c-2", author: "向向", text: "一步一步往前走就好，今天晚饭吃什么呀？" }
+            ]
+          },
+          {
+            id: "f-2",
+            topic: "课程学习",
+            title: "交互原型与前端排版课的几个实用对比细节",
+            content: "深色界面里不要用纯白刺眼文字，层级靠边框和背景明度差拉开，长文阅读会舒服很多。",
+            author: "周屿",
+            time: "1 小时前",
+            likes: 19,
+            liked: true,
+            comments: [
+              { id: "c-3", author: "陈默", text: "字号对比和行距拉出来之后确实高级不少。" }
+            ]
+          },
+          {
+            id: "f-3",
+            topic: "宿舍生活",
+            title: "熄灯后怎么兼顾晚起作息和室友休息？",
+            content: "大家宿舍一般几点熄灯？我们约定 23:30 后开小台灯、戴耳机，目前相处很和谐。",
+            author: "许知意",
+            time: "3 小时前",
+            likes: 15,
+            liked: false,
+            comments: []
+          }
+        ],
+        suggestions: [
+          {
+            id: "s-1",
+            title: "建议增加跑腿送达确认与时间窗提醒",
+            body: "在取件和送达之间增加清晰的时间窗提示，方便同学安排课间顺路取送。",
+            anon: false,
+            author: "林晚星",
+            status: "处理中",
+            time: "昨天",
+            votes: 18,
+            voted: false
+          },
+          {
+            id: "s-2",
+            title: "建议保留本地 JSON 备份与一键恢复",
+            body: "更换浏览器或清理缓存前能导出 JSON 快照，能让本地数据更安心。",
+            anon: true,
+            author: "匿名同学",
+            status: "已采纳",
+            time: "2 天前",
+            votes: 27,
+            voted: true
+          }
+        ],
+        wallet: {
+          limit: 2000,
+          settledTotal: 48.0,
+          accounts: [
+            { id: "w-acc-1", role: "客户支付", channel: "微信支付", account: "wx_campus_88", isDefault: true },
+            { id: "w-acc-2", role: "收款结算", channel: "银行卡结算", account: "储蓄卡尾号 6419", isDefault: false }
+          ],
+          records: [
+            { id: "w-rec-1", title: "跑腿结算入账 · 快递代取", amount: "+¥18.00", time: "今天 11:20" },
+            { id: "w-rec-2", title: "客户支付确认 · 闲置支架", amount: "+¥30.00", time: "昨天 19:45" }
+          ]
+        },
+        profile: {
+          nickname: "林晚星",
+          major: "数字媒体 · 大三",
+          bio: "计算机与设计双修 · 喜欢安静自习与校园跑腿互助",
+          avatar: DEFAULT_AVATAR_SVG
+        },
+        bindings: {
+          wechatBound: false,
+          wechatId: "",
+          phoneBound: false,
+          phoneNumber: ""
+        },
+        settings: {
+          reducedMotion: false,
+          density: "comfortable",
+          defaultAnon: false,
+          toastEnabled: true
+        },
+        xiang: {
+          visible: true,
+          chatOpen: false,
+          x: null,
+          y: null,
+          apiUrl: "",
+          apiKey: "",
+          messages: [
+            {
+              id: "xm-init-1",
+              role: "bot",
+              text: "嗨，我是向向～你可以按住我拖到屏幕任意角落。今天课多吗，还是刚忙完准备歇一会儿？",
+              time: "刚刚"
+            }
+          ]
+        }
+      };
+    }
+
+    function normalizeState(raw) {
+      const base = createDefaultState();
+      if (!raw || typeof raw !== "object") return base;
+
+      return {
+        ...base,
+        activeView: ["square", "forum", "suggestions", "wallet", "profile", "settings"].includes(raw.activeView)
+          ? raw.activeView
+          : base.activeView,
+        squareCategory: SQUARE_CATEGORIES.includes(raw.squareCategory) ? raw.squareCategory : base.squareCategory,
+        squareSearch: typeof raw.squareSearch === "string" ? raw.squareSearch : "",
+        squareMode: raw.squareMode === "overview" ? "overview" : "feed",
+        forumTopic: FORUM_TOPICS.includes(raw.forumTopic) ? raw.forumTopic : base.forumTopic,
+        forumSort: raw.forumSort === "hot" ? "hot" : "latest",
+        suggestionFilter: ["全部", "已提交", "处理中", "已采纳"].includes(raw.suggestionFilter)
+          ? raw.suggestionFilter
+          : "全部",
+        profileTab: ["mine", "bookmarks", "errands"].includes(raw.profileTab) ? raw.profileTab : "mine",
+        squarePosts: Array.isArray(raw.squarePosts) && raw.squarePosts.length ? raw.squarePosts : base.squarePosts,
+        forumThreads: Array.isArray(raw.forumThreads) && raw.forumThreads.length ? raw.forumThreads : base.forumThreads,
+        suggestions: Array.isArray(raw.suggestions) && raw.suggestions.length
+          ? raw.suggestions.map((s) => ({
+              ...s,
+              status: SUGGESTION_FLOW.includes(s.status) ? s.status : "已提交",
+              votes: Number.isFinite(Number(s.votes)) ? Number(s.votes) : 0,
+              voted: Boolean(s.voted)
+            }))
+          : base.suggestions,
+        wallet: {
+          ...base.wallet,
+          ...(raw.wallet && typeof raw.wallet === "object" ? raw.wallet : {}),
+          limit: [500, 2000, 5000].includes(Number(raw.wallet?.limit)) ? Number(raw.wallet.limit) : 2000,
+          settledTotal: Number.isFinite(Number(raw.wallet?.settledTotal)) ? Number(raw.wallet.settledTotal) : 48.0,
+          accounts: Array.isArray(raw.wallet?.accounts) ? raw.wallet.accounts : base.wallet.accounts,
+          records: Array.isArray(raw.wallet?.records) ? raw.wallet.records : base.wallet.records
+        },
+        profile: {
+          ...base.profile,
+          ...(raw.profile && typeof raw.profile === "object" ? raw.profile : {}),
+          nickname: typeof raw.profile?.nickname === "string" && raw.profile.nickname.trim() ? raw.profile.nickname.trim() : base.profile.nickname,
+          avatar: typeof raw.profile?.avatar === "string" && raw.profile.avatar.trim() ? raw.profile.avatar : DEFAULT_AVATAR_SVG
+        },
+        bindings: {
+          ...base.bindings,
+          ...(raw.bindings && typeof raw.bindings === "object" ? raw.bindings : {})
+        },
+        settings: {
+          ...base.settings,
+          ...(raw.settings && typeof raw.settings === "object" ? raw.settings : {}),
+          density: raw.settings?.density === "compact" ? "compact" : "comfortable"
+        },
+        xiang: {
+          ...base.xiang,
+          ...(raw.xiang && typeof raw.xiang === "object" ? raw.xiang : {}),
+          visible: typeof raw.xiang?.visible === "boolean" ? raw.xiang.visible : true,
+          chatOpen: typeof raw.xiang?.chatOpen === "boolean" ? raw.xiang.chatOpen : false,
+          x: Number.isFinite(Number(raw.xiang?.x)) ? Number(raw.xiang.x) : null,
+          y: Number.isFinite(Number(raw.xiang?.y)) ? Number(raw.xiang.y) : null,
+          apiUrl: typeof raw.xiang?.apiUrl === "string" ? raw.xiang.apiUrl.trim() : "",
+          apiKey: typeof raw.xiang?.apiKey === "string" ? raw.xiang.apiKey.trim() : "",
+          messages: Array.isArray(raw.xiang?.messages) && raw.xiang.messages.length ? raw.xiang.messages : base.xiang.messages
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const rawStr = localStorage.getItem(STORAGE_KEY);
+        if (!rawStr) return createDefaultState();
+        return normalizeState(JSON.parse(rawStr));
+      } catch (err) {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let saveTimer = null;
+
+    function saveState(immediate = false) {
+      if (immediate) {
+        clearTimeout(saveTimer);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast("本地存储空间受限，部分大图片可能未能保存", true);
+        }
+        return;
+      }
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast("本地存储空间受限，部分大图片可能未能保存", true);
+        }
+      }, 150);
+    }
+
+    /* =========================================================================
+       10. 分类与话题自定义 SVG 图标库
+       ========================================================================= */
+    function getCategorySvg(cat) {
+      switch (cat) {
+        case "跑腿":
+          return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13" cy="5" r="2"/><path d="m7 21 3-7 4 2 2 5"/><path d="m6 12 4-3 4 2 3-2"/></svg>`;
+        case "二手出清":
+          return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`;
+        case "拼车拼单":
+          return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14v-5l-2-5H7L5 12v5Z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>`;
+        case "找搭子":
+          return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
+        case "寻物招领":
+          return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>`;
+        case "校园活动":
+          return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+        default:
+          return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M7 12h10"/></svg>`;
+      }
+    }
+
+    function getCategoryTextureClass(cat) {
+      const map = {
+        "跑腿": "tex-errand",
+        "二手出清": "tex-secondhand",
+        "拼车拼单": "tex-carpool",
+        "找搭子": "tex-buddy",
+        "寻物招领": "tex-lostfound",
+        "校园活动": "tex-event"
+      };
+      return map[cat] || "tex-secondhand";
+    }
+
+    function getCategoryAccentColor(cat) {
+      const map = {
+        "跑腿": "#34c759",
+        "二手出清": "#4f7cff",
+        "拼车拼单": "#ff9f0a",
+        "找搭子": "#9b6bff",
+        "寻物招领": "#e26ba8",
+        "校园活动": "#5ac8fa"
+      };
+      return map[cat] || "#4f7cff";
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg, force = false) {
+      if (!state.settings.toastEnabled && !force) return;
+      const el = document.getElementById("toastBanner");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove("show");
+      }, 2200);
+    }
+
+    function copyTextFallback(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(`已复制：${text}`);
+      } catch (err) {
+        showToast("复制失败，请手动长按选择", true);
+      }
+    }
+
+    /* =========================================================================
+       11. 视图切换、动效同步与核心模块渲染
+       ========================================================================= */
+    function applyDisplaySettings() {
+      const systemReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const shouldReduce = Boolean(state.settings.reducedMotion) || Boolean(systemReduced);
+      document.body.classList.toggle("reduced-motion", shouldReduce);
+      document.body.classList.toggle("density-compact", state.settings.density === "compact");
+
+      const subTag = document.getElementById("headerSubTag");
+      if (subTag) {
+        subTag.textContent = state.xiang.visible
+          ? "暗黑极简空间 · 向向陪伴中"
+          : "暗黑极简空间 · 已隐藏向向";
+      }
+    }
+
+    function switchView(viewName) {
+      const valid = ["square", "forum", "suggestions", "wallet", "profile", "settings"];
+      if (!valid.includes(viewName)) return;
+      state.activeView = viewName;
+      saveState();
+
+      document.querySelectorAll(".view-section").forEach((sec) => {
+        const isTarget = sec.id === `view-${viewName}`;
+        sec.classList.remove("active");
+        if (isTarget) {
+          void sec.offsetWidth;
+          sec.classList.add("active");
+        }
+      });
+
+      const bottomTabMap = {
+        square: "square",
+        forum: "forum",
+        suggestions: "suggestions",
+        wallet: "wallet",
+        profile: "profile",
+        settings: "profile"
+      };
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.view === bottomTabMap[viewName]);
+      });
+
+      renderCurrentView();
+      positionXiangChatPanelNearMascot();
+    }
+
+    function renderCurrentView() {
+      applyDisplaySettings();
+      if (state.activeView === "square") renderSquare();
+      else if (state.activeView === "forum") renderForum();
+      else if (state.activeView === "suggestions") renderSuggestions();
+      else if (state.activeView === "wallet") renderWallet();
+      else if (state.activeView === "profile") renderProfile();
+      else if (state.activeView === "settings") renderSettings();
+    }
+
+    let lastSquareStripCat = null;
+    function renderSquare() {
+      const stripEl = document.getElementById("squareCategoryStrip");
+      if (lastSquareStripCat !== state.squareCategory) {
+        stripEl.innerHTML = SQUARE_CATEGORIES.map((cat) => {
+          const active = state.squareCategory === cat ? "active" : "";
+          return `
+            <button type="button" class="story-chip ${active}" role="tab" aria-selected="${Boolean(active)}" data-sq-cat="${cat}">
+              <span class="story-ring">
+                <span class="story-ring-inner">${getCategorySvg(cat)}</span>
+              </span>
+              <span class="story-label">${cat}</span>
+            </button>
+          `;
+        }).join("");
+
+        stripEl.querySelectorAll(".story-chip").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.squareCategory = btn.dataset.sqCat;
+            saveState();
+            renderSquare();
+          });
+        });
+        lastSquareStripCat = state.squareCategory;
+      }
+
+      const bannerEl = document.getElementById("squareCategoryBanner");
+      const activeCat = state.squareCategory;
+      const bannerInfoMap = {
+        "全部": { title: "校园全量动态 · 含跑腿与分类", sub: "支持按分类筛选、关键词搜索、跑腿接单与详情查看" },
+        "跑腿": { title: "跑腿互助专区 · 取送路线与赏金", sub: "快速查看取件/送达点与赏金，一键接单或发布新跑腿单" },
+        "二手出清": { title: "二手出清 · 高性价比校园好物", sub: "校内面交更省心，支持收藏与详情暗号沟通" },
+        "拼车拼单": { title: "拼车拼单 · 约伴出行与团购", sub: "合理分摊路线与费用，提前核对时间与集合点" },
+        "找搭子": { title: "找搭子 · 自习、组队与同频伙伴", sub: "寻找节奏一致的学习或兴趣搭子，高效陪伴" },
+        "寻物招领": { title: "寻物招领 · 校内遗失与认领", sub: "及时登记遗失或拾获信息，核对细节安全认领" },
+        "校园活动": { title: "校园活动 · 讲座、放映与社团", sub: "汇集校内近期活动安排，不错过精彩时刻" }
+      };
+      const bInfo = bannerInfoMap[activeCat] || bannerInfoMap["全部"];
+      bannerEl.className = `category-banner ${getCategoryTextureClass(activeCat)}`;
+      bannerEl.innerHTML = `
+        <div class="banner-left">
+          <div class="banner-icon-box">${getCategorySvg(activeCat)}</div>
+          <div>
+            <div class="banner-title">${escapeHtml(bInfo.title)}</div>
+            <div class="banner-sub">${escapeHtml(bInfo.sub)}</div>
+          </div>
+        </div>
+        <span class="status-pill">${escapeHtml(activeCat)}</span>
+      `;
+
+      const searchInput = document.getElementById("squareSearchInput");
+      const clearBtn = document.getElementById("squareSearchClearBtn");
+      if (searchInput.value !== state.squareSearch) {
+        searchInput.value = state.squareSearch;
+      }
+      clearBtn.classList.toggle("visible", Boolean(state.squareSearch));
+
+      document.querySelectorAll("[data-square-mode]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.squareMode === state.squareMode);
+      });
+
+      const feedBox = document.getElementById("squareFeedContainer");
+      const overviewBox = document.getElementById("squareOverviewContainer");
+
+      if (state.squareMode === "overview") {
+        feedBox.style.display = "none";
+        overviewBox.style.display = "flex";
+        renderSquareOverview(overviewBox);
+        document.getElementById("squareResultCount").textContent = "架构与分类分布视图";
+        return;
+      }
+
+      feedBox.style.display = "flex";
+      overviewBox.style.display = "none";
+
+      const q = state.squareSearch.trim().toLowerCase();
+      const filtered = state.squarePosts.filter((p) => {
+        if (p.retracted) return false;
+        const catMatch = state.squareCategory === "全部" || p.category === state.squareCategory;
+        const textMatch =
+          !q ||
+          `${p.category} ${p.title} ${p.desc} ${p.meta} ${p.pickup || ""} ${p.dropoff || ""} ${p.reward || ""} ${p.author || ""}`
+            .toLowerCase()
+            .includes(q);
+        return catMatch && textMatch;
+      });
+
+      document.getElementById("squareResultCount").textContent = `共 ${filtered.length} 条动态`;
+
+      if (!filtered.length) {
+        feedBox.innerHTML = `
+          <div class="panel-card" style="text-align:center;padding:28px 16px;">
+            <div class="panel-heading">没有找到匹配的内容</div>
+            <div class="panel-sub" style="margin-top:4px;">试试切换分类、清空搜索词，或者直接点右上角“+ 发布”</div>
+          </div>
+        `;
+        return;
+      }
+
+      feedBox.innerHTML = filtered.map((post) => {
+        const isErrand = post.category === "跑腿";
+        const accentColor = getCategoryAccentColor(post.category);
+        const statusText = post.acceptedByMe ? "已接单" : (post.status || "待接单");
+        return `
+          <article class="feed-card" data-post-id="${post.id}">
+            <div class="card-accent-strip" style="background:${accentColor};"></div>
+            <div class="card-header-row">
+              <span class="cat-pill">${getCategorySvg(post.category)}<span>${escapeHtml(post.category)}</span></span>
+              ${
+                isErrand
+                  ? `<span class="status-pill ${post.acceptedByMe ? "accepted" : ""}">${escapeHtml(statusText)}</span>`
+                  : `<span class="panel-sub">@${escapeHtml(post.author || "同学")}</span>`
+              }
+            </div>
+
+            <h3 class="card-title">${escapeHtml(post.title)}</h3>
+            <p class="card-desc">${escapeHtml(post.desc)}</p>
+
+            ${
+              isErrand
+                ? `
+              <div class="errand-route-box">
+                <span class="errand-route-path">${escapeHtml(post.pickup || "校内起点")} → ${escapeHtml(post.dropoff || "校内终点")}</span>
+                <span class="errand-reward">赏金 ${escapeHtml(post.reward || "¥6")}</span>
+              </div>
+            `
+                : ""
+            }
+
+            <div class="card-meta-line">
+              <span>${escapeHtml(post.meta || "校内动态")}</span>
+              <span>发布者：${escapeHtml(post.author || "同学")}</span>
+            </div>
+
+            <div class="card-actions-bar">
+              ${
+                isErrand
+                  ? `<button type="button" class="action-chip ${post.acceptedByMe ? "active" : "primary-accept"}" data-act="accept" data-id="${post.id}">${post.acceptedByMe ? "已接单（取消）" : "立即接单"}</button>`
+                  : ""
+              }
+              <button type="button" class="action-chip ${post.liked ? "active" : ""}" data-act="like" data-id="${post.id}">赞 ${post.likes || 0}</button>
+              <button type="button" class="action-chip ${post.bookmarked ? "active" : ""}" data-act="bookmark" data-id="${post.id}">${post.bookmarked ? "已收藏" : "收藏"}</button>
+              <button type="button" class="action-chip ${post.reposted ? "active" : ""}" data-act="repost" data-id="${post.id}">转发 ${post.reposts || 0}</button>
+              <button type="button" class="action-chip" data-act="copy" data-id="${post.id}">复制暗号</button>
+              <button type="button" class="action-chip" data-act="detail" data-id="${post.id}">详情</button>
+              ${
+                post.isMine
+                  ? `<button type="button" class="action-chip" data-act="retract" data-id="${post.id}">撤回</button>`
+                  : ""
+              }
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      feedBox.querySelectorAll("[data-act]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          handleSquareCardAction(btn.dataset.id, btn.dataset.act);
+        });
+      });
+    }
+
+    function renderSquareOverview(container) {
+      const activePosts = state.squarePosts.filter((p) => !p.retracted);
+      const cats = SQUARE_CATEGORIES.slice(1);
+      const maxCount = Math.max(1, ...cats.map((c) => activePosts.filter((p) => p.category === c).length));
+
+      container.innerHTML = `
+        <div class="panel-card">
+          <div class="panel-heading">Campus 模块架构概览</div>
+          <div class="panel-sub">所有业务数据与向向精灵坐标/对话均自动持久化至本地存储</div>
+          <svg viewBox="0 0 600 175" style="width:100%;height:auto;background:#171a20;border-radius:12px;border:1px solid rgba(255,255,255,0.08);" role="img" aria-label="Campus 模块架构图">
+            <rect x="210" y="14" width="180" height="42" rx="10" fill="#1e2538" stroke="#4f7cff" stroke-width="1.5"/>
+            <text x="300" y="39" fill="#f5f7fa" font-size="13" font-weight="600" text-anchor="middle">Campus Core · LocalStorage</text>
+
+            <line x1="240" y1="56" x2="100" y2="88" stroke="#4f7cff" stroke-width="1.2"/>
+            <line x1="300" y1="56" x2="300" y2="88" stroke="#4f7cff" stroke-width="1.2"/>
+            <line x1="360" y1="56" x2="500" y2="88" stroke="#4f7cff" stroke-width="1.2"/>
+
+            <rect x="30" y="88" width="140" height="32" rx="8" fill="#121418" stroke="rgba(255,255,255,0.16)"/>
+            <text x="100" y="108" fill="#f5f7fa" font-size="12" text-anchor="middle">广场（含跑腿）</text>
+
+            <rect x="230" y="88" width="140" height="32" rx="8" fill="#121418" stroke="rgba(255,255,255,0.16)"/>
+            <text x="300" y="108" fill="#f5f7fa" font-size="12" text-anchor="middle">校园论坛</text>
+
+            <rect x="430" y="88" width="140" height="32" rx="8" fill="#121418" stroke="rgba(255,255,255,0.16)"/>
+            <text x="500" y="108" fill="#f5f7fa" font-size="12" text-anchor="middle">建议箱</text>
+
+            <rect x="30" y="132" width="140" height="30" rx="8" fill="#121418" stroke="rgba(255,255,255,0.14)"/>
+            <text x="100" y="151" fill="#a1a8b5" font-size="11.5" text-anchor="middle">收付绑定</text>
+
+            <rect x="230" y="132" width="140" height="30" rx="8" fill="#121418" stroke="rgba(255,255,255,0.14)"/>
+            <text x="300" y="151" fill="#a1a8b5" font-size="11.5" text-anchor="middle">个人主页</text>
+
+            <rect x="430" y="132" width="140" height="30" rx="8" fill="#121418" stroke="rgba(255,255,255,0.14)"/>
+            <text x="500" y="151" fill="#a1a8b5" font-size="11.5" text-anchor="middle">设置与绑定</text>
+          </svg>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-heading">分类分布（点击可直接筛选）</div>
+          ${cats.map((cat) => {
+            const count = activePosts.filter((p) => p.category === cat).length;
+            const pct = Math.max(8, Math.round((count / maxCount) * 100));
+            return `
+              <button type="button" data-jump-cat="${cat}" style="display:flex;flex-direction:column;gap:5px;text-align:left;padding:6px 4px;">
+                <div class="card-header-row">
+                  <span class="cat-pill">${getCategorySvg(cat)}<span>${cat}</span></span>
+                  <span class="panel-sub">${count} 条</span>
+                </div>
+                <div style="width:100%;height:7px;border-radius:999px;background:#1e222b;overflow:hidden;">
+                  <div style="width:${pct}%;height:100%;border-radius:999px;background:${getCategoryAccentColor(cat)};"></div>
+                </div>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      container.querySelectorAll("[data-jump-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.squareCategory = btn.dataset.jumpCat;
+          state.squareMode = "feed";
+          saveState();
+          renderSquare();
+        });
+      });
+    }
+
+    function handleSquareCardAction(postId, act) {
+      const post = state.squarePosts.find((p) => p.id === postId);
+      if (!post) return;
+
+      if (act === "accept") {
+        post.acceptedByMe = !post.acceptedByMe;
+        post.status = post.acceptedByMe ? "已接单" : "待接单";
+        saveState();
+        renderSquare();
+        showToast(post.acceptedByMe ? `已接单「${post.title}」，可前往“我的 → 已接跑腿”查看` : "已取消该跑腿接单");
+      } else if (act === "like") {
+        post.liked = !post.liked;
+        post.likes = Math.max(0, (post.likes || 0) + (post.liked ? 1 : -1));
+        saveState();
+        renderSquare();
+      } else if (act === "bookmark") {
+        post.bookmarked = !post.bookmarked;
+        saveState();
+        renderSquare();
+        showToast(post.bookmarked ? "已加入收藏" : "已取消收藏");
+      } else if (act === "repost") {
+        post.reposted = !post.reposted;
+        post.reposts = Math.max(0, (post.reposts || 0) + (post.reposted ? 1 : -1));
+        saveState();
+        renderSquare();
+        showToast(post.reposted ? "已转发动态" : "已取消转发");
+      } else if (act === "copy") {
+        copyTextFallback(post.secret || post.meta || post.title);
+      } else if (act === "detail") {
+        openPostDetailModal(post);
+      } else if (act === "retract") {
+        post.retracted = true;
+        saveState();
+        renderSquare();
+        showToast("已撤回该发布");
+      }
+    }
+
+    function renderForum() {
+      const strip = document.getElementById("forumTopicStrip");
+      strip.innerHTML = FORUM_TOPICS.map((tp) => {
+        const active = state.forumTopic === tp ? "active" : "";
+        return `
+          <button type="button" class="story-chip ${active}" data-f-topic="${tp}">
+            <span class="story-ring">
+              <span class="story-ring-inner">${getCategorySvg(tp === "课程学习" ? "找搭子" : tp === "宿舍生活" ? "二手出清" : "校园活动")}</span>
+            </span>
+            <span class="story-label">${tp}</span>
+          </button>
+        `;
+      }).join("");
+
+      strip.querySelectorAll("[data-f-topic]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.forumTopic = btn.dataset.fTopic;
+          saveState();
+          renderForum();
+        });
+      });
+
+      document.querySelectorAll("[data-forum-sort]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.forumSort === state.forumSort);
+      });
+
+      let list = state.forumThreads.filter((t) => state.forumTopic === "全部" || t.topic === state.forumTopic);
+      if (state.forumSort === "hot") {
+        list = [...list].sort((a, b) => (b.likes + (b.comments?.length || 0) * 2) - (a.likes + (a.comments?.length || 0) * 2));
+      }
+
+      const listEl = document.getElementById("forumThreadList");
+      listEl.innerHTML = list.map((th) => `
+        <article class="feed-card">
+          <div class="card-header-row">
+            <span class="cat-pill">${escapeHtml(th.topic)}</span>
+            <span class="panel-sub">${escapeHtml(th.author)} · ${escapeHtml(th.time)}</span>
+          </div>
+          <h3 class="card-title">${escapeHtml(th.title)}</h3>
+          <p class="card-desc">${escapeHtml(th.content)}</p>
+          <div class="card-actions-bar">
+            <button type="button" class="action-chip ${th.liked ? "active" : ""}" data-f-like="${th.id}">赞 ${th.likes || 0}</button>
+            <button type="button" class="action-chip" data-f-open-drawer="${th.id}">评论抽屉 (${(th.comments || []).length})</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--border-hairline);">
+            ${(th.comments || []).map((cm) => `
+              <div style="font-size:12px;color:var(--text-secondary);background:var(--surface-2);padding:6px 10px;border-radius:8px;">
+                <strong style="color:var(--text-primary);">${escapeHtml(cm.author)}：</strong>${escapeHtml(cm.text)}
+              </div>
+            `).join("")}
+            <form data-f-comment-form="${th.id}" style="display:flex;gap:6px;margin-top:2px;">
+              <input type="text" class="form-control" style="height:34px;padding:0 10px;font-size:12.5px;" placeholder="写一条评论..." required />
+              <button type="submit" class="btn-outline" style="height:34px;padding:0 12px;">回复</button>
+            </form>
+          </div>
+        </article>
+      `).join("");
+
+      listEl.querySelectorAll("[data-f-like]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = state.forumThreads.find((x) => x.id === btn.dataset.fLike);
+          if (!item) return;
+          item.liked = !item.liked;
+          item.likes = Math.max(0, (item.likes || 0) + (item.liked ? 1 : -1));
+          saveState();
+          renderForum();
+        });
+      });
+
+      listEl.querySelectorAll("[data-f-open-drawer]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = state.forumThreads.find((x) => x.id === btn.dataset.fOpenDrawer);
+          if (item) openForumCommentDrawer(item);
+        });
+      });
+
+      listEl.querySelectorAll("[data-f-comment-form]").forEach((form) => {
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const input = form.querySelector("input");
+          const txt = input.value.trim();
+          if (!txt) return;
+          const item = state.forumThreads.find((x) => x.id === form.dataset.fCommentForm);
+          if (!item) return;
+          item.comments = item.comments || [];
+          item.comments.push({ id: `cm-${Date.now()}`, author: state.profile.nickname || "我", text: txt });
+          saveState();
+          renderForum();
+          showToast("评论已发表");
+        });
+      });
+    }
+
+    function renderSuggestions() {
+      const anonCb = document.getElementById("suggestionAnonCheckbox");
+      const bodyInput = document.getElementById("suggestionBodyInput");
+      const charCount = document.getElementById("suggestionCharCount");
+
+      document.querySelectorAll("#suggestionStatusFilter [data-s-status]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.sStatus === state.suggestionFilter);
+      });
+
+      const list = state.suggestions.filter((s) => state.suggestionFilter === "全部" || s.status === state.suggestionFilter);
+      const listEl = document.getElementById("suggestionList");
+
+      listEl.innerHTML = list.map((s) => `
+        <article class="feed-card">
+          <div class="card-header-row">
+            <span class="status-pill ${s.status === "已采纳" ? "accepted" : ""}">${escapeHtml(s.status)}</span>
+            <span class="panel-sub">${escapeHtml(s.anon ? "匿名同学" : s.author)} · ${escapeHtml(s.time)}</span>
+          </div>
+          <h3 class="card-title">${escapeHtml(s.title)}</h3>
+          <p class="card-desc">${escapeHtml(s.body)}</p>
+          <div class="card-actions-bar">
+            <button type="button" class="action-chip ${s.voted ? "active" : ""}" data-s-vote="${s.id}">支持 ${s.votes || 0}</button>
+            <button type="button" class="action-chip" data-s-next="${s.id}">流转状态</button>
+          </div>
+        </article>
+      `).join("");
+
+      listEl.querySelectorAll("[data-s-vote]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = state.suggestions.find((x) => x.id === btn.dataset.sVote);
+          if (!item) return;
+          item.voted = !item.voted;
+          item.votes = Math.max(0, (item.votes || 0) + (item.voted ? 1 : -1));
+          saveState();
+          renderSuggestions();
+        });
+      });
+
+      listEl.querySelectorAll("[data-s-next]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = state.suggestions.find((x) => x.id === btn.dataset.sNext);
+          if (!item) return;
+          const idx = SUGGESTION_FLOW.indexOf(item.status);
+          item.status = SUGGESTION_FLOW[(idx + 1) % SUGGESTION_FLOW.length];
+          saveState();
+          renderSuggestions();
+          showToast(`建议状态已更新为「${item.status}」`);
+        });
+      });
+
+      if (charCount && bodyInput) {
+        charCount.textContent = `${bodyInput.value.length} / 400`;
+      }
+      if (anonCb && !anonCb.dataset.touched) {
+        anonCb.checked = Boolean(state.settings.defaultAnon);
+      }
+    }
+
+    function renderWallet() {
+      document.getElementById("walletLimitBadge").textContent = `单笔限额 ¥${Number(state.wallet.limit).toLocaleString()}`;
+      document.getElementById("walletLimitSelect").value = String(state.wallet.limit);
+      document.getElementById("walletTotalSettled").textContent = `¥${Number(state.wallet.settledTotal || 0).toFixed(2)}`;
+      document.getElementById("walletBoundCount").textContent = `${state.wallet.accounts.length} 个`;
+
+      const accList = document.getElementById("walletAccountsList");
+      if (!state.wallet.accounts.length) {
+        accList.innerHTML = `<div class="panel-sub">暂无绑定账户，请在上方添加客户支付或收款结算账户</div>`;
+      } else {
+        accList.innerHTML = state.wallet.accounts.map((acc) => `
+          <div class="errand-route-box">
+            <div>
+              <div style="font-weight:600;color:var(--text-primary);">[${escapeHtml(acc.role)}] ${escapeHtml(acc.channel)} · ${escapeHtml(acc.account)}</div>
+              <div class="panel-sub">${acc.isDefault ? "当前默认账户" : "备用账户"}</div>
+            </div>
+            <div class="card-actions-bar">
+              ${!acc.isDefault ? `<button type="button" class="action-chip" data-w-default="${acc.id}">设默认</button>` : ""}
+              <button type="button" class="action-chip" data-w-del="${acc.id}">解绑</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      accList.querySelectorAll("[data-w-default]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.wallet.accounts.forEach((a) => {
+            a.isDefault = a.id === btn.dataset.wDefault;
+          });
+          saveState();
+          renderWallet();
+          showToast("已更新默认账户");
+        });
+      });
+
+      accList.querySelectorAll("[data-w-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.wallet.accounts = state.wallet.accounts.filter((a) => a.id !== btn.dataset.wDel);
+          if (state.wallet.accounts.length && !state.wallet.accounts.some((a) => a.isDefault)) {
+            state.wallet.accounts[0].isDefault = true;
+          }
+          saveState();
+          renderWallet();
+          showToast("已解绑账户");
+        });
+      });
+
+      const recList = document.getElementById("walletRecordsList");
+      recList.innerHTML = state.wallet.records.map((r) => `
+        <div class="errand-route-box">
+          <span>${escapeHtml(r.title)} · <span class="panel-sub">${escapeHtml(r.time)}</span></span>
+          <span class="errand-reward">${escapeHtml(r.amount)}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderProfile() {
+      const imgEl = document.getElementById("profileAvatarImg");
+      imgEl.onerror = () => {
+        imgEl.onerror = null;
+        state.profile.avatar = DEFAULT_AVATAR_SVG;
+        imgEl.src = DEFAULT_AVATAR_SVG;
+        saveState();
+      };
+      imgEl.src = state.profile.avatar || DEFAULT_AVATAR_SVG;
+
+      document.getElementById("profileDisplayName").textContent = state.profile.nickname;
+      document.getElementById("profileDisplayBio").textContent = `${state.profile.major ? state.profile.major + " · " : ""}${state.profile.bio}`;
+
+      document.getElementById("profileNicknameInput").value = state.profile.nickname;
+      document.getElementById("profileMajorInput").value = state.profile.major || "";
+      document.getElementById("profileBioInput").value = state.profile.bio || "";
+
+      const activePosts = state.squarePosts.filter((p) => !p.retracted);
+      const mineList = activePosts.filter((p) => p.isMine);
+      const bookmarkedList = activePosts.filter((p) => p.bookmarked);
+      const errandsList = activePosts.filter((p) => p.category === "跑腿" && p.acceptedByMe);
+
+      document.getElementById("statMyPosts").textContent = String(mineList.length);
+      document.getElementById("statBookmarks").textContent = String(bookmarkedList.length);
+      document.getElementById("statAcceptedErrands").textContent = String(errandsList.length);
+
+      document.querySelectorAll("#profileTabGroup [data-p-tab]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.pTab === state.profileTab);
+      });
+
+      const items = state.profileTab === "bookmarks" ? bookmarkedList : state.profileTab === "errands" ? errandsList : mineList;
+      const listEl = document.getElementById("profileItemsList");
+
+      if (!items.length) {
+        listEl.innerHTML = `<div class="panel-sub">当前标签下暂无条目</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map((it) => `
+        <div class="errand-route-box">
+          <div>
+            <div style="font-weight:600;color:var(--text-primary);">[${escapeHtml(it.category)}] ${escapeHtml(it.title)}</div>
+            <div class="panel-sub">${escapeHtml(it.meta || it.desc)}</div>
+          </div>
+          <button type="button" class="action-chip" data-go-square="1">去广场</button>
+        </div>
+      `).join("");
+
+      listEl.querySelectorAll("[data-go-square]").forEach((btn) => {
+        btn.addEventListener("click", () => switchView("square"));
+      });
+    }
+
+    function compressImageToDataUrl(file, maxSize = 240) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const canvas = document.createElement("canvas");
+              let w = img.width;
+              let h = img.height;
+              if (w > h && w > maxSize) {
+                h = Math.round((h * maxSize) / w);
+                w = maxSize;
+              } else if (h >= w && h > maxSize) {
+                w = Math.round((w * maxSize) / h);
+                h = maxSize;
+              }
+              canvas.width = Math.max(1, w);
+              canvas.height = Math.max(1, h);
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL("image/jpeg", 0.82));
+            } catch (e) {
+              reject(e);
+            }
+          };
+          img.onerror = reject;
+          img.src = String(ev.target.result || "");
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function maskPhone(phone) {
+      const p = String(phone || "").trim();
+      if (p.length >= 7) {
+        return `${p.slice(0, 3)}****${p.slice(-4)}`;
+      }
+      return p;
+    }
+
+    function renderSettings() {
+      document.getElementById("wechatBindStatusText").textContent = state.bindings.wechatBound
+        ? `已绑定微信号：${state.bindings.wechatId}`
+        : "未绑定微信";
+      document.getElementById("phoneBindStatusText").textContent = state.bindings.phoneBound
+        ? `已绑定手机号：${maskPhone(state.bindings.phoneNumber)}`
+        : "未绑定手机号";
+
+      document.getElementById("settingXiangVisible").checked = state.xiang.visible !== false;
+      document.getElementById("settingReducedMotion").checked = Boolean(state.settings.reducedMotion);
+      document.getElementById("settingDensitySelect").value = state.settings.density || "comfortable";
+      document.getElementById("settingDefaultAnon").checked = Boolean(state.settings.defaultAnon);
+
+      const coordEl = document.getElementById("settingXiangCoordText");
+      if (Number.isFinite(state.xiang.x) && Number.isFinite(state.xiang.y)) {
+        coordEl.textContent = `当前位置 (${Math.round(state.xiang.x)}, ${Math.round(state.xiang.y)}) · 已保存`;
+      } else {
+        coordEl.textContent = "默认停放区 · 支持全屏自由拖拽";
+      }
+
+      document.getElementById("xiangApiUrlInput").value = state.xiang.apiUrl || "";
+      document.getElementById("xiangApiKeyInput").value = state.xiang.apiKey || "";
+      const hasApi = Boolean(state.xiang.apiUrl && state.xiang.apiKey);
+      document.getElementById("xiangBrainModeLabel").textContent = hasApi
+        ? "当前：外部 AI 优先 + 本地日常主动追问推理自动回退"
+        : "当前：本地日常主动追问 + 多维意图推理引擎";
+    }
+
+    /* =========================================================================
+       12. 模态框（帖子详情、论坛评论抽屉、微信/手机绑定、二次确认）
+       ========================================================================= */
+    const actionModalBackdrop = document.getElementById("actionModalBackdrop");
+    const actionModalSheet = document.getElementById("actionModalSheet");
+
+    function closeActionModal() {
+      actionModalBackdrop.classList.remove("open");
+      actionModalBackdrop.setAttribute("aria-hidden", "true");
+    }
+
+    function openPostDetailModal(post) {
+      const isErrand = post.category === "跑腿";
+      const statusText = post.acceptedByMe ? "已接单" : (post.status || "待接单");
+      actionModalSheet.innerHTML = `
+        <div class="card-header-row">
+          <span class="cat-pill">${getCategorySvg(post.category)}<span>${escapeHtml(post.category)}</span></span>
+          <button type="button" class="xiang-icon-btn" id="mClose">×</button>
+        </div>
+        <h3 class="card-title">${escapeHtml(post.title)}</h3>
+        <p class="card-desc">${escapeHtml(post.desc)}</p>
+        ${
+          isErrand
+            ? `
+          <div class="errand-route-box">
+            <span class="errand-route-path">${escapeHtml(post.pickup || "校内起点")} → ${escapeHtml(post.dropoff || "校内终点")}</span>
+            <span class="errand-reward">赏金 ${escapeHtml(post.reward || "¥6")} · ${escapeHtml(statusText)}</span>
+          </div>
+        `
+            : ""
+        }
+        <div class="detail-drawer open">
+          <div><strong>对接暗号：</strong>${escapeHtml(post.secret || post.meta || "请通过校内规范沟通对接")}</div>
+          <div style="margin-top:4px;"><strong>发布者与备注：</strong>${escapeHtml(post.author || "同学")} · ${escapeHtml(post.meta || "校内动态")}</div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button type="button" class="btn-outline" id="mCopySecret">复制暗号</button>
+          <button type="button" class="btn-solid" id="mDone">关闭</button>
+        </div>
+      `;
+      actionModalBackdrop.classList.add("open");
+      actionModalBackdrop.setAttribute("aria-hidden", "false");
+      document.getElementById("mClose").onclick = closeActionModal;
+      document.getElementById("mDone").onclick = closeActionModal;
+      document.getElementById("mCopySecret").onclick = () => copyTextFallback(post.secret || post.meta || post.title);
+    }
+
+    function openForumCommentDrawer(thread) {
+      actionModalSheet.innerHTML = `
+        <div class="card-header-row">
+          <div class="panel-heading">讨论详情与评论 · ${escapeHtml(thread.topic)}</div>
+          <button type="button" class="xiang-icon-btn" id="mClose">×</button>
+        </div>
+        <div class="card-title">${escapeHtml(thread.title)}</div>
+        <p class="card-desc">${escapeHtml(thread.content)}</p>
+        <div style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;">
+          ${
+            (thread.comments || []).length
+              ? (thread.comments || []).map((cm) => `
+                <div style="font-size:12px;color:var(--text-secondary);background:var(--surface-2);padding:8px 10px;border-radius:8px;">
+                  <strong style="color:var(--text-primary);">${escapeHtml(cm.author)}：</strong>${escapeHtml(cm.text)}
+                </div>
+              `).join("")
+              : `<div class="panel-sub">暂无评论，来抢沙发吧</div>`
+          }
+        </div>
+        <form id="mDrawerCommentForm" style="display:flex;gap:8px;">
+          <input type="text" id="mDrawerCommentInput" class="form-control" placeholder="输入评论内容..." required />
+          <button type="submit" class="btn-solid">发送</button>
+        </form>
+      `;
+      actionModalBackdrop.classList.add("open");
+      actionModalBackdrop.setAttribute("aria-hidden", "false");
+      document.getElementById("mClose").onclick = closeActionModal;
+      document.getElementById("mDrawerCommentForm").onsubmit = (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("mDrawerCommentInput");
+        const txt = inp.value.trim();
+        if (!txt) return;
+        thread.comments = thread.comments || [];
+        thread.comments.push({ id: `cm-${Date.now()}`, author: state.profile.nickname || "我", text: txt });
+        saveState();
+        closeActionModal();
+        renderForum();
+        showToast("评论已发表");
+      };
+    }
+
+    function openWechatBindModal() {
+      actionModalSheet.innerHTML = `
+        <div class="card-header-row">
+          <div class="panel-heading">绑定 / 修改微信号</div>
+          <button type="button" class="xiang-icon-btn" id="mClose">×</button>
+        </div>
+        <form id="mWechatForm" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="form-group">
+            <label class="form-label" for="mWechatIdInput">微信号或备注标识</label>
+            <input type="text" id="mWechatIdInput" class="form-control" value="${escapeHtml(state.bindings.wechatId)}" placeholder="例如：wx_xiangxiang_01" required />
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn-outline" id="mCancel">取消</button>
+            <button type="submit" class="btn-solid">确认绑定</button>
+          </div>
+        </form>
+      `;
+      actionModalBackdrop.classList.add("open");
+      actionModalBackdrop.setAttribute("aria-hidden", "false");
+      document.getElementById("mClose").onclick = closeActionModal;
+      document.getElementById("mCancel").onclick = closeActionModal;
+      document.getElementById("mWechatForm").onsubmit = (e) => {
+        e.preventDefault();
+        const val = document.getElementById("mWechatIdInput").value.trim();
+        if (!val) return;
+        state.bindings.wechatBound = true;
+        state.bindings.wechatId = val;
+        saveState(true);
+        renderSettings();
+        closeActionModal();
+        showToast("微信绑定已保存");
+      };
+    }
+
+    function openPhoneBindModal() {
+      let generatedCode = String(Math.floor(1000 + Math.random() * 9000));
+      actionModalSheet.innerHTML = `
+        <div class="card-header-row">
+          <div class="panel-heading">绑定 / 更换手机号</div>
+          <button type="button" class="xiang-icon-btn" id="mClose">×</button>
+        </div>
+        <form id="mPhoneForm" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="form-group">
+            <label class="form-label" for="mPhoneInput">手机号</label>
+            <input type="tel" id="mPhoneInput" class="form-control" value="${escapeHtml(state.bindings.phoneNumber)}" placeholder="请输入手机号" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mCodeInput">验证码</label>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="mCodeInput" class="form-control" placeholder="输入 4 位验证码" required />
+              <button type="button" class="btn-outline" id="mSendCodeBtn" style="white-space:nowrap;">获取验证码</button>
+            </div>
+            <span class="panel-sub" id="mCodeTip">点击“获取验证码”生成模拟校验码</span>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn-outline" id="mCancel">取消</button>
+            <button type="submit" class="btn-solid">确认绑定</button>
+          </div>
+        </form>
+      `;
+      actionModalBackdrop.classList.add("open");
+      actionModalBackdrop.setAttribute("aria-hidden", "false");
+      document.getElementById("mClose").onclick = closeActionModal;
+      document.getElementById("mCancel").onclick = closeActionModal;
+
+      document.getElementById("mSendCodeBtn").onclick = () => {
+        generatedCode = String(Math.floor(1000 + Math.random() * 9000));
+        document.getElementById("mCodeInput").value = generatedCode;
+        document.getElementById("mCodeTip").textContent = `已生成模拟验证码：${generatedCode}（已自动填入）`;
+      };
+
+      document.getElementById("mPhoneForm").onsubmit = (e) => {
+        e.preventDefault();
+        const phone = document.getElementById("mPhoneInput").value.trim();
+        const code = document.getElementById("mCodeInput").value.trim();
+        if (phone.length < 7) {
+          showToast("请输入有效的手机号", true);
+          return;
+        }
+        if (!code || code !== generatedCode) {
+          showToast("验证码不正确，请先点击“获取验证码”", true);
+          return;
+        }
+        state.bindings.phoneBound = true;
+        state.bindings.phoneNumber = phone;
+        saveState(true);
+        renderSettings();
+        closeActionModal();
+        showToast("手机号绑定成功");
+      };
+    }
+
+    function openConfirmModal(title, desc, onConfirm) {
+      actionModalSheet.innerHTML = `
+        <div class="panel-heading">${escapeHtml(title)}</div>
+        <div class="panel-sub">${escapeHtml(desc)}</div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+          <button type="button" class="btn-outline" id="mCancel">取消</button>
+          <button type="button" class="btn-danger-outline" id="mConfirm">确认执行</button>
+        </div>
+      `;
+      actionModalBackdrop.classList.add("open");
+      actionModalBackdrop.setAttribute("aria-hidden", "false");
+      document.getElementById("mCancel").onclick = closeActionModal;
+      document.getElementById("mConfirm").onclick = () => {
+        closeActionModal();
+        onConfirm();
+      };
+    }
+
+    actionModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === actionModalBackdrop) closeActionModal();
+    });
+
+    /* =========================================================================
+       13. 美少女精灵“向向”：全屏自由拖拽 + 智能日常对话与主动追问
+       ========================================================================= */
+    const xiangFloatRoot = document.getElementById("xiangFloatRoot");
+    const xiangChatPanel = document.getElementById("xiangChatPanel");
+
+    function clampXiangPosition(x, y) {
+      const w = xiangFloatRoot.offsetWidth || 78;
+      const h = xiangFloatRoot.offsetHeight || 104;
+      const maxX = Math.max(8, window.innerWidth - w - 8);
+      const maxY = Math.max(58, window.innerHeight - h - 72);
+      return {
+        x: Math.min(maxX, Math.max(8, x)),
+        y: Math.min(maxY, Math.max(58, y))
+      };
+    }
+
+    function applyXiangPosition() {
+      xiangFloatRoot.classList.toggle("hidden", state.xiang.visible === false);
+      if (state.xiang.visible === false) {
+        xiangChatPanel.classList.remove("open");
+        state.xiang.chatOpen = false;
+        return;
+      }
+
+      if (Number.isFinite(state.xiang.x) && Number.isFinite(state.xiang.y)) {
+        const clamped = clampXiangPosition(state.xiang.x, state.xiang.y);
+        state.xiang.x = clamped.x;
+        state.xiang.y = clamped.y;
+        xiangFloatRoot.style.left = `${clamped.x}px`;
+        xiangFloatRoot.style.top = `${clamped.y}px`;
+        xiangFloatRoot.style.bottom = "auto";
+      } else {
+        xiangFloatRoot.style.left = "";
+        xiangFloatRoot.style.top = "";
+        xiangFloatRoot.style.bottom = "84px";
+      }
+      positionXiangChatPanelNearMascot();
+    }
+
+    function positionXiangChatPanelNearMascot() {
+      if (!xiangChatPanel.classList.contains("open")) return;
+      const panelW = Math.min(350, window.innerWidth - 24);
+      const panelH = Math.min(470, window.innerHeight - 110);
+      const rect = xiangFloatRoot.getBoundingClientRect();
+
+      let left = rect.left + rect.width + 10;
+      if (left + panelW > window.innerWidth - 12) {
+        left = rect.left - panelW - 10;
+      }
+      left = Math.min(window.innerWidth - panelW - 12, Math.max(12, left));
+
+      let top = rect.top - 40;
+      top = Math.min(window.innerHeight - panelH - 72, Math.max(62, top));
+
+      xiangChatPanel.style.left = `${left}px`;
+      xiangChatPanel.style.top = `${top}px`;
+    }
+
+    let dragSession = null;
+
+    function beginXiangDrag(e) {
+      if (state.xiang.visible === false) return;
+      const rect = xiangFloatRoot.getBoundingClientRect();
+      dragSession = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        originLeft: rect.left,
+        originTop: rect.top,
+        moved: false
+      };
+      xiangFloatRoot.setPointerCapture(e.pointerId);
+    }
+
+    function moveXiangDrag(e) {
+      if (!dragSession || e.pointerId !== dragSession.pointerId) return;
+      const dx = e.clientX - dragSession.startX;
+      const dy = e.clientY - dragSession.startY;
+      if (Math.hypot(dx, dy) > 5) {
+        dragSession.moved = true;
+      }
+      if (!dragSession.moved) return;
+
+      const clamped = clampXiangPosition(dragSession.originLeft + dx, dragSession.originTop + dy);
+      xiangFloatRoot.style.left = `${clamped.x}px`;
+      xiangFloatRoot.style.top = `${clamped.y}px`;
+      xiangFloatRoot.style.bottom = "auto";
+      state.xiang.x = clamped.x;
+      state.xiang.y = clamped.y;
+      positionXiangChatPanelNearMascot();
+    }
+
+    function endXiangDrag(e) {
+      if (!dragSession || e.pointerId !== dragSession.pointerId) return;
+      const wasClick = !dragSession.moved;
+      dragSession = null;
+      try {
+        xiangFloatRoot.releasePointerCapture(e.pointerId);
+      } catch (_) {}
+
+      if (wasClick) {
+        toggleXiangChat(!xiangChatPanel.classList.contains("open"));
+      } else {
+        saveState(true);
+        if (state.activeView === "settings") renderSettings();
+        showToast("已记住向向的新位置");
+      }
+    }
+
+    xiangFloatRoot.addEventListener("pointerdown", beginXiangDrag);
+    xiangFloatRoot.addEventListener("pointermove", moveXiangDrag);
+    xiangFloatRoot.addEventListener("pointerup", endXiangDrag);
+    xiangFloatRoot.addEventListener("pointercancel", endXiangDrag);
+
+    function toggleXiangChat(open) {
+      if (state.xiang.visible === false) {
+        state.xiang.visible = true;
+        applyXiangPosition();
+      }
+      state.xiang.chatOpen = Boolean(open);
+      xiangChatPanel.classList.toggle("open", state.xiang.chatOpen);
+      saveState(true);
+      if (state.xiang.chatOpen) {
+        positionXiangChatPanelNearMascot();
+        renderXiangMessages();
+        updateXiangBrainBadge();
+      }
+    }
+
+    function updateXiangBrainBadge() {
+      const badge = document.getElementById("xiangBrainBadge");
+      const sub = document.getElementById("xiangChatSub");
+      const hasApi = Boolean(state.xiang.apiUrl && state.xiang.apiKey);
+      if (badge) badge.textContent = hasApi ? "AI+日常" : "日常推理";
+      if (sub) sub.textContent = hasApi ? "外部 AI 优先 · 断网自动日常追问推理" : "日常主动追问 · 多维意图推理";
+    }
+
+    function renderXiangMessages() {
+      const box = document.getElementById("xiangChatMessages");
+      if (!box) return;
+      box.innerHTML = (state.xiang.messages || []).map((m) => `
+        <div class="xiang-msg ${m.role === "user" ? "user" : "bot"}">
+          <span>${escapeHtml(m.text)}</span>
+          <span class="xiang-msg-time">${escapeHtml(m.time || "")}</span>
+        </div>
+      `).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    /* -------------------------------------------------------------------------
+       本地多维日常智能对话引擎：
+       - 直接回答/接住对话，绝不复述或回声用户的话，不套僵硬机械话术
+       - 根据用户内容共情并主动向对方发问具体的日常问题
+       ------------------------------------------------------------------------- */
+    function generateLocalXiangReply(userText, historyOverride) {
+      const q = String(userText || "").trim();
+      const lower = q.toLowerCase();
+      const nick = state.profile.nickname || "同学";
+      const msgs = Array.isArray(historyOverride) ? historyOverride : (state.xiang.messages || []);
+      const recentBotTexts = msgs
+        .filter((m) => m.role === "bot")
+        .slice(-6)
+        .map((m) => String(m.text || ""));
+      const lastBot = recentBotTexts[recentBotTexts.length - 1] || "";
+
+      const pickFresh = (pool, extraSeed = 0) => {
+        if (!Array.isArray(pool) || !pool.length) return "";
+        const freshPool = pool.filter((cand) => !recentBotTexts.some((prev) => prev.includes(cand.slice(0, 14))));
+        const candidates = freshPool.length ? freshPool : pool;
+        const hash = [...q].reduce((acc, ch, i) => (acc * 37 + ch.charCodeAt(0) * (i + 5)) >>> 0, extraSeed * 149 + msgs.length * 23);
+        return candidates[hash % candidates.length];
+      };
+
+      const hasAny = (list) => list.some((k) => lower.includes(String(k).toLowerCase()));
+
+      // 1. “不顺”及类似卡壳/不顺心回应（共情 + 针对日程/学业工作/睡眠等具体日常发问）
+      if (hasAny(["不顺", "不顺利", "卡住", "卡壳", "倒霉", "糟透", "不顺心", "不顺畅"])) {
+        return pickFresh([
+          `状态不太顺的时候确实容易让人觉得憋闷。今天或这周是哪一块特别卡住呀——是日程安排打乱了、课业或工作进度慢了，还是最近睡眠和作息不太稳？`,
+          `遇到不顺心的节点先缓一缓，别急着全盘否定自己。你眼下卡住的到底是手头的任务、时间节奏，还是休息没跟上？`,
+          `听起来最近节奏有点磕磕绊绊的。今天这会儿是哪件事最让你觉得不顺——上课/忙工作、吃饭作息，还是别的什么事？`
+        ], 5);
+      }
+
+      // 2. 颜值 / 穿搭 / 气质 / 好看吗 / 帅吗
+      if (hasAny(["好看吗", "好不好看", "我帅吗", "帅不帅", "颜值", "穿搭", "衣品", "气质", "漂亮吗", "美吗", "发型", "好看"])) {
+        if (q.includes("穿搭") || q.includes("衣服") || q.includes("穿得") || q.includes("发型")) {
+          return pickFresh([
+            `挺有个人味道的，干净利落又不显得刻意用力。你今天是准备去教室、图书馆，还是打算出门逛逛？`,
+            `整体搭配挺顺眼的，松弛感把握得不错。今天这身打算穿到晚上，还是回宿舍换套舒服的？`
+          ], 11);
+        }
+        if (q.includes("帅") || q.includes("男生") || q.includes("哥")) {
+          return pickFresh([
+            `当然算帅呀，清爽自然、眼神有神的时候特别加分。你今天是刚起床出门，还是刚忙完一段事？`,
+            `挺帅的，不装腔作势的那种状态最耐看。今天有没有遇到什么顺心或好玩的事？`
+          ], 12);
+        }
+        return pickFresh([
+          `当然好看呀，整个人看着挺鲜活、有辨识度的，不是那种干巴巴的模板感。你今天心情是不是也跟着不错？`,
+          `挺好看的，状态在线的时候眉眼都带着光。今天打算怎么安排接下来的时间呀？`
+        ], 13);
+      }
+
+      // 3. 向向自己的设定与喜好，并顺势问对方日常
+      if (hasAny(["你好看吗", "你长什么样", "你喜欢吃什么", "你几岁", "你多大了", "单身吗", "男朋友"])) {
+        if (q.includes("吃")) {
+          return pickFresh([
+            `我虽然是住在 Campus 里的美少女精灵，但特别爱听你们聊好吃的——冰美式、烤肠、奶茶、宵夜小炒听着都香。你今天正餐和饮料安排上了吗？`,
+            `我对美食八卦最有兴趣啦，尤其是甜点和夜宵。你平时最喜欢去食堂还是校外吃呀？`
+          ], 21);
+        }
+        return pickFresh([
+          `我是双马尾带小星星发饰的向向呀，平时就待在暗黑极简的界面里陪大家，也能随时被你拖到屏幕任何位置。你今天课业和日常节奏忙不忙？`,
+          `就是那个头顶有小星星、能满屏自由移动的向向啦～我一直都在，你今天过得顺心吗？`
+        ], 22);
+      }
+
+      // 4. 名字 / 身份 / 能力
+      if (hasAny(["你叫啥", "叫什么名字", "你叫什么", "你是谁", "你的名字", "什么精灵", "who are you", "your name"])) {
+        return pickFresh([
+          `我叫向向，是 Campus 里的美少女精灵。既能陪你聊日常、顺着你的话往下深聊，也能帮你查跑腿、二手、拼车、搭子和各模块用法。你今天是刚下课，还是正在忙别的？`,
+          `我是向向呀！平时就在这里陪你聊天、帮着留意校园里的跑腿与动态。你现在是在宿舍、教室，还是在路上？`
+        ], 31);
+      }
+
+      if (hasAny(["你能做什么", "你会什么", "能干嘛", "有什么功能", "怎么用你", "帮我什么"])) {
+        return pickFresh([
+          `日常闲聊、情绪倾诉、理清思路我都能接住；另外还能帮你查广场里的跑腿、二手出清、拼车拼单、找搭子、寻物和校园活动，也能带你用绑定、收付、换头像和 JSON 备份。你眼下最想先聊哪一块？`,
+          `既能陪你随便聊聊生活、饮食或学习节奏，也能帮你快速看广场的跑腿路线与赏金、分类信息和各个功能。你今天手头有什么正在推进的事吗？`
+        ], 32);
+      }
+
+      // 5. 感谢与告别
+      if (hasAny(["谢谢", "感谢", "辛苦了", "多亏你", "太感谢", "thx", "thanks"])) {
+        return pickFresh([
+          `不用客气呀 ${nick}，能帮到你我就很开心～接下来打算先去吃点东西，还是继续忙手头的事？`,
+          `小事一桩！只要你需要搭把手或者找人说说话，我随时都在。今天晚点有空休息一会儿吗？`
+        ], 41);
+      }
+
+      if (q.length <= 12 && hasAny(["拜拜", "再见", "先走了", "去忙了", "下线了", "晚安", "bye"])) {
+        return pickFresh([
+          `好哒，去忙吧～记得按时吃饭和休息，${nick}，晚点有空再来找我聊！`,
+          `晚安 ${nick}，今天辛苦啦，准备洗漱休息了吗？`
+        ], 42);
+      }
+
+      // 6. 情绪与状态
+      if (hasAny(["累", "烦", "难过", "焦虑", "崩溃", "压力", "撑不住", "委屈", "emo", "丧", "郁闷", "睡不着", "慌", "迷茫"])) {
+        if (q.includes("睡不着")) {
+          return pickFresh([
+            `躺在床上脑子还在转确实挺折磨人的。试着把屏幕调暗、放下明天还没发生的事，做几组慢呼吸放松一下。你今天几点躺下的，是白天事太多还是作息乱了？`,
+            `睡不着的时候越催自己越清醒。可以先闭眼缓一缓，把明天要做的事记下来。你现在是在床上躺着，还是起身喝口水了？`
+          ], 51);
+        }
+        return pickFresh([
+          `听起来你现在有点吃力呢。忙乱的时候先停一两分钟喝口水，把手头的事拆成一小步，不用一次性全扛完。是课程、任务还是人际上的事让你觉得紧绷？`,
+          `遇到卡壳或压力大时很容易让人觉得喘不过气。如果想倒倒苦水，随时跟我说，或者去“论坛”的“日常树洞”发帖。你今天有没有好好吃顿饭呀？`,
+          `辛苦啦 ${nick}。先把最紧急的一件小事做完，剩下的留到后面慢慢来。你现在最想先歇会儿，还是找人聊聊具体哪件事？`
+        ], 52);
+      }
+
+      if (q.includes("无聊") || q.includes("发呆") || q.includes("闷")) {
+        return pickFresh([
+          `无聊的时候最适合换换脑子～你可以去广场看看最新的跑腿、二手或活动，或者跟我聊聊最近想吃啥、想去哪儿。你今天还没出门走走吗？`,
+          `感觉有点闷的话，不如顺手翻翻广场动态，或者说说你现在最想干点啥。平时无聊时你一般会刷剧、听歌还是吃点零食？`
+        ], 53);
+      }
+
+      if (hasAny(["开心", "哈哈", "嘻嘻", "太棒", "搞定", "顺利", "喜欢向向", "向向真好", "可爱", "厉害", "赞"])) {
+        return pickFresh([
+          `听到这个真让人开心！趁着状态好，去广场逛逛或者发条动态记录一下也很不错。今天打算用什么小奖励犒劳一下自己？`,
+          `能顺顺利利搞定太棒了，${nick} 今天状态很在线呀～接下来准备放松一下，还是趁热打铁做下一件事？`
+        ], 54);
+      }
+
+      // 7. 问候与日常破冰
+      if (q.length <= 14 && hasAny(["你好", "您好", "在吗", "hi", "hello", "hey", "早", "午安", "向向"])) {
+        const activePosts = state.squarePosts.filter((p) => !p.retracted);
+        const errandCount = activePosts.filter((p) => p.category === "跑腿").length;
+        return pickFresh([
+          `在呢 ${nick}！广场里现在有 ${activePosts.length} 条动态和 ${errandCount} 条跑腿单。你今天课多不多，现在是在忙学习还是刚歇下来？`,
+          `嗨 ${nick}，我一直在线！今天吃得怎么样，有没有什么想查的校园信息，或者想随便聊聊？`
+        ], 61);
+      }
+
+      // 8. 跑腿专项解答与实时单据检索
+      if (hasAny(["跑腿", "快递", "代取", "代买", "赏金", "接单"])) {
+        const errands = state.squarePosts.filter((p) => !p.retracted && p.category === "跑腿");
+        if (errands.length) {
+          const topTwo = errands
+            .slice(0, 2)
+            .map((e) => `「${e.title}」（${e.pickup || "起点"} → ${e.dropoff || "终点"}，赏金 ${e.reward || "¥6"}）`)
+            .join("、");
+          return `目前有 ${errands.length} 条可看跑腿单，比如 ${topTwo}。去“广场”点“跑腿”分类就能接单；发新单则点右上角“+ 发布”选“跑腿”。你最近有快递要取，还是打算顺路跑个腿赚点零花？`;
+        }
+        return "目前没有待接跑腿单。你可以点右上角“+ 发布”，分类选“跑腿”，填写取件/起点、送达/终点和赏金发布需求。你今天有需要跑腿代取的东西吗？";
+      }
+
+      // 9. 分类信息检索
+      const catHits = [
+        { keys: ["二手", "出清", "闲置", "支架", "台灯", "转手", "买", "卖"], name: "二手出清" },
+        { keys: ["拼车", "拼单", "顺风车", "机场", "高铁", "团购"], name: "拼车拼单" },
+        { keys: ["搭子", "自习", "组队", "运动", "跑步", "一起"], name: "找搭子" },
+        { keys: ["丢了", "找不到", "捡到", "寻物", "招领", "耳机", "校园卡"], name: "寻物招领" },
+        { keys: ["活动", "讲座", "社团", "放映", "剧场", "报名"], name: "校园活动" }
+      ];
+      const hit = catHits.find((item) => item.keys.some((k) => lower.includes(k)));
+      if (hit) {
+        const postsInCat = state.squarePosts.filter((p) => !p.retracted && p.category === hit.name);
+        if (postsInCat.length) {
+          const first = postsInCat[0];
+          return `【${hit.name}】里目前有 ${postsInCat.length} 条信息，其中一条是「${first.title}」（${first.meta || "校内动态"}）。你可以切到“广场”点“${hit.name}”查看详情。你平时喜欢去图书馆自习，还是喜欢约伴出门活动？`;
+        }
+        return `【${hit.name}】里目前还没有新动态，你可以切到“广场”点右上角“+ 发布”抢先发一条。你最近有什么想约伴或出清的事吗？`;
+      }
+
+      // 10. 关键词匹配广场动态
+      const stopWords = new Set(["怎么", "什么", "哪里", "哪个", "如何", "可以", "帮我", "请问", "一下", "有没有", "现在", "今天", "向向", "为什么", "要不要", "还是", "觉得"]);
+      const keywords = q
+        .replace(/[？?！!。，,、~～·：:；;（）()【】"“”'’\s]+/g, " ")
+        .split(" ")
+        .map((s) => s.trim().toLowerCase())
+        .filter((s) => s.length >= 2 && !stopWords.has(s));
+
+      const matched = state.squarePosts.filter((p) => {
+        if (p.retracted) return false;
+        const hay = `${p.category} ${p.title} ${p.desc} ${p.meta} ${p.pickup || ""} ${p.dropoff || ""}`.toLowerCase();
+        return keywords.some((k) => hay.includes(k));
+      });
+
+      if (matched.length > 0) {
+        const first = matched[0];
+        const extra = matched.length > 1 ? `，另外还有 ${matched.length - 1} 条相关结果` : "";
+        return `广场里有一条匹配信息：${first.category}板块的「${first.title}」（${first.meta || "校内发布"}）${extra}。点开卡片“详情”即可查看对接暗号。这条刚好符合你眼下的需求吗？`;
+      }
+
+      // 11. 应用功能操作指引
+      if (hasAny(["微信", "手机", "绑定"])) {
+        return "点右上角“设置”→“账号绑定（微信 & 手机号）”，点“绑定 / 修改微信”或“绑定 / 更换手机”就能保存，不需要时也能点“解绑”。你平时用微信联系同学比较多，还是手机号更顺手？";
+      }
+      if (hasAny(["备份", "json", "导出", "导入", "重置"])) {
+        return "点右上角“设置”→“JSON 数据备份、导入与重置”，可导出 JSON 文件/文本快照，也可导入快照恢复或确认重置本地数据。你今天在整理数据，还是准备换个环境测试？";
+      }
+      if (hasAny(["头像", "相册"])) {
+        return "去底部“我的”页点“从相册换头像”，选图后会自动压缩并保存到本地；想换回默认图点“恢复默认头像”即可。你打算挑一张风景照、宠物照还是自拍当头像？";
+      }
+      if (hasAny(["拖拽", "移动", "位置", "隐藏"])) {
+        return "按住我就能拖到屏幕任意位置，松手会自动记住坐标；如果误隐藏或想回到默认位，去“设置”里点“复位向向位置”即可。你喜欢把我放在屏幕左边还是右边？";
+      }
+      if (hasAny(["收付", "支付", "收款", "结算", "限额"])) {
+        return "在“收付”页可以添加客户支付或收款结算账户、切换默认账户、调整单笔限额（¥500 / ¥2,000 / ¥5,000），或点“发起 ¥25.00 模拟结算”。你最近在跑腿或闲置交易上收付得多吗？";
+      }
+      if (hasAny(["论坛", "树洞", "课程", "宿舍"])) {
+        return "在“论坛”页可按【日常树洞、课程学习、宿舍生活】筛选，支持最新/最热排序、点赞、发帖和楼层评论。你最近在宿舍还是教室待的时间更长？";
+      }
+      if (hasAny(["建议", "草稿"])) {
+        return "在“建议箱”写建议时草稿会自动保存，可勾选匿名，提交后还能按【全部 / 已提交 / 处理中 / 已采纳】查看进度。你对校园生活有什么想吐槽或改进的小点子吗？";
+      }
+
+      // 12. 算术计算
+      const mathMatch = q.match(/^[\s(]*(-?\d+(?:\.\d+)?)\s*([+\-*/x×÷])\s*(-?\d+(?:\.\d+)?)[\s)]*$/i);
+      if (mathMatch) {
+        const a = Number(mathMatch[1]);
+        const op = mathMatch[2];
+        const b = Number(mathMatch[3]);
+        let ans = null;
+        if (op === "+") ans = a + b;
+        else if (op === "-") ans = a - b;
+        else if (op === "*" || op.toLowerCase() === "x" || op === "×") ans = a * b;
+        else if ((op === "/" || op === "÷") && b !== 0) ans = a / b;
+        if (ans !== null && Number.isFinite(ans)) {
+          return `算出来是 ${Number(ans.toFixed(4))}。你这是在算账单、预算，还是随手测一测？`;
+        }
+      }
+
+      // 13. 简短追问直接接续上一轮语境并自然反问日常
+      const shortFollowups = ["怎么弄", "怎么办", "然后呢", "具体呢", "呢", "好呀", "好的", "行", "可以", "还有吗", "继续", "那之后", "具体步骤", "详细说说", "为什么", "真的吗"];
+      if (q.length <= 12 && shortFollowups.some((w) => q.includes(w))) {
+        if (lastBot.includes("跑腿")) {
+          return "去“广场”切到“跑腿”分类，在卡片上点“立即接单”就能认领；想发新单就点右上角“+ 发布”选“跑腿”，填好取件点、送达点和赏金即可。你现在手头有空顺路跑一趟吗？";
+        }
+        if (lastBot.includes("绑定") || lastBot.includes("微信") || lastBot.includes("手机")) {
+          return "点右上角“设置”→“账号绑定（微信 & 手机号）”，点“绑定 / 修改微信”或“绑定 / 更换手机”保存，随时也能点“解绑”。你现在就打算填好，还是晚点再说？";
+        }
+        if (lastBot.includes("备份") || lastBot.includes("JSON")) {
+          return "点右上角“设置”最下方，点“导出 JSON 备份”会下载文件并生成文本快照；想恢复时选“导入 JSON 备份”或点“应用文本快照”。你现在保存好备份了吗？";
+        }
+        return pickFresh([
+          `嗯嗯，这样顺着往下想挺实在的。那你今天接下来打算先去吃点东西，还是先把手头的事做完？`,
+          `挺有意思的一个点，你平时遇到类似情况时一般会怎么安排？`
+        ], 71);
+      }
+
+      // 14. 计划/选择/建议类问题直接给实用思路并主动问日常
+      if (hasAny(["怎么选", "建议", "计划", "安排", "决定", "对比", "怎么办"])) {
+        return pickFresh([
+          `做选择或排计划时，先看哪一项最紧急、试错成本最低、最容易立刻开始；如果纠结，把两个选项最在意的点摆出来对比一下就会清楚很多。你今天这几个选项里，哪一个更让你心动？`,
+          `建议先抓最关键的一步落地，别一开始把所有细节都卡死；等第一步跑通，后面的调整会顺很多。你打算从哪一步开始试起？`
+        ], 81);
+      }
+
+      // 15. 通用自然日常对话（直接回应 + 主动发问日常）
+      return pickFresh([
+        `这个点挺有意思的，听起来很贴近日常。你今天吃饭、上课或休息的节奏还顺吗？`,
+        `嗯嗯，这样聊起来还挺自然的。你最近忙的事情里，哪一件最让你上心？`,
+        `换个角度看，日常里很多小事反而最能看出状态。你今天有没有遇到什么让人眼前一亮的小瞬间？`,
+        `听起来是个值得细聊的话题，按你现在的作息和精力，今天打算什么时候收工休息呀？`,
+        `这个想法挺鲜活的。你平时除了看手机和忙正事，还喜欢用什么方式放松自己？`
+      ], 91);
+    }
+
+    const SB_URL = "https://ysqrzynmtpifqwucaafn.supabase.co";
+    const SB_PUB = "sb_publishable_ljXyhIulWCdsg03aKb6a9g_yo2-VleV";
+    let xiangSb = null;
+    async function getXiangSession() {
+      if (!window.supabase) {
+        await new Promise((res, rej) => {
+          const sc = document.createElement("script");
+          sc.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js";
+          sc.onload = res;
+          sc.onerror = rej;
+          document.head.appendChild(sc);
+        });
+      }
+      if (!xiangSb) xiangSb = window.supabase.createClient(SB_URL, SB_PUB);
+      const cur = await xiangSb.auth.getSession();
+      if (cur.data && cur.data.session) return cur.data.session;
+      const r = await xiangSb.auth.signInAnonymously();
+      if (r.error) throw r.error;
+      return r.data.session;
+    }
+
+    async function requestExternalXiangReply(userText) {
+      const hist = (state.xiang.messages || []).slice(0, -1).slice(-8).map((m) => ({
+        role: m.role === "user" ? "user" : "assistant",
+        content: String(m.text || "")
+      }));
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      try {
+        const session = await getXiangSession();
+        const resp = await fetch(`${SB_URL}/functions/v1/xiang-chat`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SB_PUB,
+            Authorization: `Bearer ${session.access_token}`
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            text: userText,
+            history: hist,
+            page: state.activeView,
+            nick: (state.profile && state.profile.nickname) || "同学"
+          })
+        });
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        return data && data.reply ? String(data.reply) : null;
+      } catch (_) {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function handleSendXiangMessage(rawText) {
+      const clean = String(rawText || "").trim();
+      if (!clean) return;
+      const nowStr = new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+
+      state.xiang.messages.push({
+        id: `xu-${Date.now()}`,
+        role: "user",
+        text: clean,
+        time: nowStr
+      });
+      saveState();
+      renderXiangMessages();
+
+      const ext = await requestExternalXiangReply(clean);
+      const reply = ext || generateLocalXiangReply(clean, state.xiang.messages);
+
+      state.xiang.messages.push({
+        id: `xb-${Date.now() + 1}`,
+        role: "bot",
+        text: reply,
+        time: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })
+      });
+      if (state.xiang.messages.length > 60) {
+        state.xiang.messages = state.xiang.messages.slice(-60);
+      }
+      saveState(true);
+      renderXiangMessages();
+    }
+
+    /* =========================================================================
+       14. 全局事件绑定与初始化
+       ========================================================================= */
+    function bindGlobalEvents() {
+      document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
+        btn.addEventListener("click", () => switchView(btn.dataset.view));
+      });
+
+      document.getElementById("headerChatXiangBtn").addEventListener("click", () => {
+        toggleXiangChat(!xiangChatPanel.classList.contains("open"));
+      });
+
+      document.getElementById("headerSettingsBtn").addEventListener("click", () => {
+        switchView("settings");
+      });
+
+      document.getElementById("profileJumpSettingsBtn").addEventListener("click", () => {
+        switchView("settings");
+      });
+
+      document.getElementById("backFromSettingsBtn").addEventListener("click", () => {
+        switchView("square");
+      });
+
+      const publishBackdrop = document.getElementById("publishModalBackdrop");
+      const pubCatSelect = document.getElementById("publishCategorySelect");
+      const errandExtraFields = document.getElementById("errandExtraFields");
+      const pubDescInput = document.getElementById("publishDescInput");
+      const pubDescCount = document.getElementById("publishDescCount");
+
+      pubDescInput.addEventListener("input", () => {
+        pubDescCount.textContent = `${pubDescInput.value.length} / 500`;
+      });
+
+      function syncPublishErrandFields() {
+        errandExtraFields.style.display = pubCatSelect.value === "跑腿" ? "grid" : "none";
+      }
+      pubCatSelect.addEventListener("change", syncPublishErrandFields);
+
+      document.getElementById("openPublishModalBtn").addEventListener("click", () => {
+        pubCatSelect.value = state.squareCategory !== "全部" ? state.squareCategory : "跑腿";
+        syncPublishErrandFields();
+        pubDescCount.textContent = `${pubDescInput.value.length} / 500`;
+        publishBackdrop.classList.add("open");
+      });
+
+      document.getElementById("closePublishModalBtn").addEventListener("click", () => publishBackdrop.classList.remove("open"));
+      document.getElementById("cancelPublishBtn").addEventListener("click", () => publishBackdrop.classList.remove("open"));
+      publishBackdrop.addEventListener("click", (e) => {
+        if (e.target === publishBackdrop) publishBackdrop.classList.remove("open");
+      });
+
+      document.getElementById("publishPostForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const cat = pubCatSelect.value;
+        const title = document.getElementById("publishTitleInput").value.trim();
+        const desc = pubDescInput.value.trim();
+        const meta = document.getElementById("publishMetaInput").value.trim() || "刚刚发布 · 校内";
+        const pickup = document.getElementById("errandPickupInput").value.trim();
+        const dropoff = document.getElementById("errandDropoffInput").value.trim();
+        const reward = document.getElementById("errandRewardInput").value.trim();
+
+        if (!title || !desc) return;
+
+        state.squarePosts.unshift({
+          id: `p-${Date.now()}`,
+          category: cat,
+          title,
+          desc,
+          pickup: cat === "跑腿" ? (pickup || "校内起点") : "",
+          dropoff: cat === "跑腿" ? (dropoff || "校内终点") : "",
+          reward: cat === "跑腿" ? (reward || "¥6") : "",
+          status: cat === "跑腿" ? "待接单" : "",
+          acceptedByMe: false,
+          meta,
+          secret: `暗号：${title.slice(0, 6)}`,
+          author: state.profile.nickname || "我",
+          isMine: true,
+          likes: 0,
+          liked: false,
+          bookmarked: false,
+          reposts: 0,
+          reposted: false,
+          retracted: false
+        });
+
+        state.squareCategory = "全部";
+        state.squareMode = "feed";
+        saveState(true);
+        e.target.reset();
+        pubDescCount.textContent = "0 / 500";
+        syncPublishErrandFields();
+        publishBackdrop.classList.remove("open");
+        switchView("square");
+        showToast(cat === "跑腿" ? "已发布跑腿单" : "已发布至广场");
+      });
+
+      const sqSearch = document.getElementById("squareSearchInput");
+      sqSearch.addEventListener("input", (e) => {
+        state.squareSearch = e.target.value;
+        saveState();
+        renderSquare();
+      });
+      document.getElementById("squareSearchClearBtn").addEventListener("click", () => {
+        state.squareSearch = "";
+        sqSearch.value = "";
+        saveState();
+        renderSquare();
+      });
+      document.querySelectorAll("[data-square-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.squareMode = btn.dataset.squareMode;
+          saveState();
+          renderSquare();
+        });
+      });
+
+      document.querySelectorAll("[data-forum-sort]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.forumSort = btn.dataset.forumSort;
+          saveState();
+          renderForum();
+        });
+      });
+      document.getElementById("forumPostForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const topic = document.getElementById("forumTopicSelect").value;
+        const title = document.getElementById("forumTitleInput").value.trim();
+        const content = document.getElementById("forumContentInput").value.trim();
+        if (!title || !content) return;
+        state.forumThreads.unshift({
+          id: `f-${Date.now()}`,
+          topic,
+          title,
+          content,
+          author: state.profile.nickname || "我",
+          time: "刚刚",
+          likes: 0,
+          liked: false,
+          comments: []
+        });
+        saveState(true);
+        e.target.reset();
+        renderForum();
+        showToast("已发布到校园论坛");
+      });
+
+      const sugTitle = document.getElementById("suggestionTitleInput");
+      const sugBody = document.getElementById("suggestionBodyInput");
+      const sugAnon = document.getElementById("suggestionAnonCheckbox");
+      try {
+        const rawDraft = localStorage.getItem(DRAFT_KEY);
+        if (rawDraft) {
+          const d = JSON.parse(rawDraft);
+          if (d.title) sugTitle.value = d.title;
+          if (d.body) sugBody.value = d.body;
+          if (typeof d.anon === "boolean") {
+            sugAnon.checked = d.anon;
+            sugAnon.dataset.touched = "1";
+          }
+        }
+      } catch (_) {}
+
+      function persistSuggestionDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({
+            title: sugTitle.value,
+            body: sugBody.value,
+            anon: sugAnon.checked
+          }));
+          document.getElementById("suggestionDraftHint").textContent = "草稿已自动保存";
+          document.getElementById("suggestionCharCount").textContent = `${sugBody.value.length} / 400`;
+        } catch (_) {}
+      }
+
+      sugTitle.addEventListener("input", persistSuggestionDraft);
+      sugBody.addEventListener("input", persistSuggestionDraft);
+      sugAnon.addEventListener("change", () => {
+        sugAnon.dataset.touched = "1";
+        persistSuggestionDraft();
+      });
+
+      document.getElementById("clearSuggestionDraftBtn").addEventListener("click", () => {
+        sugTitle.value = "";
+        sugBody.value = "";
+        localStorage.removeItem(DRAFT_KEY);
+        renderSuggestions();
+        showToast("已清空建议草稿");
+      });
+
+      document.getElementById("suggestionForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = sugTitle.value.trim();
+        const body = sugBody.value.trim();
+        if (!title || !body) return;
+        state.suggestions.unshift({
+          id: `s-${Date.now()}`,
+          title,
+          body,
+          anon: Boolean(sugAnon.checked),
+          author: state.profile.nickname || "我",
+          status: "已提交",
+          time: "刚刚",
+          votes: 1,
+          voted: true
+        });
+        sugTitle.value = "";
+        sugBody.value = "";
+        localStorage.removeItem(DRAFT_KEY);
+        saveState(true);
+        renderSuggestions();
+        showToast("建议已提交");
+      });
+
+      document.querySelectorAll("#suggestionStatusFilter [data-s-status]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.suggestionFilter = btn.dataset.sStatus;
+          saveState();
+          renderSuggestions();
+        });
+      });
+
+      document.getElementById("walletLimitSelect").addEventListener("change", (e) => {
+        state.wallet.limit = Number(e.target.value) || 2000;
+        saveState();
+        renderWallet();
+        showToast(`单笔限额已设为 ¥${state.wallet.limit}`);
+      });
+
+      document.getElementById("walletBindForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const role = document.getElementById("walletRoleSelect").value;
+        const channel = document.getElementById("walletChannelSelect").value;
+        const account = document.getElementById("walletAccountInput").value.trim();
+        const limit = Number(document.getElementById("walletLimitSelect").value) || 2000;
+        if (!account) return;
+        state.wallet.limit = limit;
+        state.wallet.accounts.push({
+          id: `w-acc-${Date.now()}`,
+          role,
+          channel,
+          account,
+          isDefault: state.wallet.accounts.length === 0
+        });
+        saveState(true);
+        document.getElementById("walletAccountInput").value = "";
+        renderWallet();
+        showToast("已添加收付绑定账户");
+      });
+
+      document.getElementById("quickSettleBtn").addEventListener("click", () => {
+        const amt = 25.0;
+        if (amt > state.wallet.limit) {
+          showToast(`超出当前单笔限额 ¥${state.wallet.limit}`, true);
+          return;
+        }
+        state.wallet.settledTotal = Number((Number(state.wallet.settledTotal || 0) + amt).toFixed(2));
+        state.wallet.records.unshift({
+          id: `w-rec-${Date.now()}`,
+          title: "快速结算确认",
+          amount: `+¥${amt.toFixed(2)}`,
+          time: "刚刚"
+        });
+        saveState(true);
+        renderWallet();
+        showToast("已完成 ¥25.00 模拟结算");
+      });
+
+      document.getElementById("pickAlbumAvatarBtn").addEventListener("click", () => {
+        document.getElementById("avatarFileInput").click();
+      });
+
+      document.getElementById("avatarFileInput").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const dataUrl = await compressImageToDataUrl(file, 240);
+          state.profile.avatar = dataUrl;
+          saveState(true);
+          renderProfile();
+          showToast("已更换并压缩保存头像");
+        } catch (_) {
+          state.profile.avatar = DEFAULT_AVATAR_SVG;
+          saveState(true);
+          renderProfile();
+          showToast("头像读取异常，已回退默认头像", true);
+        } finally {
+          e.target.value = "";
+        }
+      });
+
+      document.getElementById("resetDefaultAvatarBtn").addEventListener("click", () => {
+        state.profile.avatar = DEFAULT_AVATAR_SVG;
+        saveState(true);
+        renderProfile();
+        showToast("已恢复默认头像");
+      });
+
+      document.getElementById("profileEditForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nick = document.getElementById("profileNicknameInput").value.trim();
+        if (!nick) return;
+        state.profile.nickname = nick;
+        state.profile.major = document.getElementById("profileMajorInput").value.trim();
+        state.profile.bio = document.getElementById("profileBioInput").value.trim();
+        saveState(true);
+        renderProfile();
+        showToast("个人资料已保存");
+      });
+
+      document.querySelectorAll("[data-stat-jump]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.profileTab = btn.dataset.statJump;
+          saveState();
+          renderProfile();
+          document.getElementById("profileContentCard")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      });
+
+      document.querySelectorAll("#profileTabGroup [data-p-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.profileTab = btn.dataset.pTab;
+          saveState();
+          renderProfile();
+        });
+      });
+
+      document.getElementById("openWechatBindBtn").addEventListener("click", openWechatBindModal);
+      document.getElementById("unbindWechatBtn").addEventListener("click", () => {
+        if (!state.bindings.wechatBound) {
+          showToast("当前尚未绑定微信");
+          return;
+        }
+        openConfirmModal("解除微信绑定", "确定要解除当前已绑定的微信号吗？", () => {
+          state.bindings.wechatBound = false;
+          state.bindings.wechatId = "";
+          saveState(true);
+          renderSettings();
+          showToast("已解除微信绑定");
+        });
+      });
+
+      document.getElementById("openPhoneBindBtn").addEventListener("click", openPhoneBindModal);
+      document.getElementById("unbindPhoneBtn").addEventListener("click", () => {
+        if (!state.bindings.phoneBound) {
+          showToast("当前尚未绑定手机号");
+          return;
+        }
+        openConfirmModal("解除手机号绑定", "确定要解除当前已绑定的手机号吗？", () => {
+          state.bindings.phoneBound = false;
+          state.bindings.phoneNumber = "";
+          saveState(true);
+          renderSettings();
+          showToast("已解除手机号绑定");
+        });
+      });
+
+      document.getElementById("settingXiangVisible").addEventListener("change", (e) => {
+        state.xiang.visible = e.target.checked;
+        saveState(true);
+        applyXiangPosition();
+        renderSettings();
+      });
+
+      document.getElementById("settingReducedMotion").addEventListener("change", (e) => {
+        state.settings.reducedMotion = e.target.checked;
+        saveState(true);
+        applyDisplaySettings();
+      });
+
+      document.getElementById("settingDensitySelect").addEventListener("change", (e) => {
+        state.settings.density = e.target.value === "compact" ? "compact" : "comfortable";
+        saveState(true);
+        applyDisplaySettings();
+      });
+
+      document.getElementById("settingDefaultAnon").addEventListener("change", (e) => {
+        state.settings.defaultAnon = e.target.checked;
+        saveState(true);
+      });
+
+      document.getElementById("resetXiangPositionBtn").addEventListener("click", () => {
+        state.xiang.x = null;
+        state.xiang.y = null;
+        state.xiang.visible = true;
+        saveState(true);
+        applyXiangPosition();
+        renderSettings();
+        showToast("已复位向向位置");
+      });
+
+      document.getElementById("clearXiangHistoryBtn").addEventListener("click", () => {
+        state.xiang.messages = [
+          {
+            id: `xm-reset-${Date.now()}`,
+            role: "bot",
+            text: "聊天记录已清空～你今天过得怎么样，想聊点什么？",
+            time: "刚刚"
+          }
+        ];
+        saveState(true);
+        renderXiangMessages();
+        showToast("已清空向向聊天记录");
+      });
+
+      document.getElementById("saveXiangBrainBtn").addEventListener("click", () => {
+        state.xiang.apiUrl = document.getElementById("xiangApiUrlInput").value.trim();
+        state.xiang.apiKey = document.getElementById("xiangApiKeyInput").value.trim();
+        saveState(true);
+        updateXiangBrainBadge();
+        renderSettings();
+        showToast("向向智能大脑配置已保存");
+      });
+
+      const jsonArea = document.getElementById("jsonBackupArea");
+      document.getElementById("exportJsonBackupBtn").addEventListener("click", () => {
+        const snapshot = JSON.stringify(state, null, 2);
+        jsonArea.value = snapshot;
+        try {
+          const blob = new Blob([snapshot], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `campus-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+        } catch (_) {}
+        showToast("已生成并下载 JSON 备份");
+      });
+
+      document.getElementById("triggerImportJsonBtn").addEventListener("click", () => {
+        document.getElementById("importJsonFileInput").click();
+      });
+
+      document.getElementById("importJsonFileInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || ""));
+            state = normalizeState(parsed);
+            lastSquareStripCat = null;
+            saveState(true);
+            applyXiangPosition();
+            renderCurrentView();
+            showToast("已从 JSON 文件恢复数据");
+          } catch (_) {
+            showToast("JSON 文件格式无效", true);
+          } finally {
+            e.target.value = "";
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("applyJsonTextBtn").addEventListener("click", () => {
+        try {
+          const parsed = JSON.parse(jsonArea.value);
+          state = normalizeState(parsed);
+          lastSquareStripCat = null;
+          saveState(true);
+          applyXiangPosition();
+          renderCurrentView();
+          showToast("已应用文本 JSON 快照");
+        } catch (_) {
+          showToast("文本不是合法的 JSON 格式", true);
+        }
+      });
+
+      document.getElementById("confirmResetAllBtn").addEventListener("click", () => {
+        openConfirmModal(
+          "重置全部本地数据",
+          "将恢复初始校园示例数据、个人资料与设置，且无法撤销，是否确认？",
+          () => {
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(DRAFT_KEY);
+            state = createDefaultState();
+            lastSquareStripCat = null;
+            saveState(true);
+            applyXiangPosition();
+            renderCurrentView();
+            showToast("已重置全部本地数据");
+          }
+        );
+      });
+
+      document.getElementById("xiangCloseChatBtn").addEventListener("click", () => toggleXiangChat(false));
+      document.getElementById("xiangClearChatQuick").addEventListener("click", () => {
+        state.xiang.messages = [
+          {
+            id: `xm-qclear-${Date.now()}`,
+            role: "bot",
+            text: "聊天记录已清空～你今天过得怎么样，想聊点什么？",
+            time: "刚刚"
+          }
+        ];
+        saveState(true);
+        renderXiangMessages();
+      });
+      document.getElementById("xiangBrainBadge").addEventListener("click", () => {
+        const hasApi = Boolean(state.xiang.apiUrl && state.xiang.apiKey);
+        showToast(hasApi ? "已启用外部 AI 接口 + 本地日常追问推理自动回退" : "当前使用本地日常主动追问 + 多维意图推理");
+      });
+
+      document.querySelectorAll("[data-prompt]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          handleSendXiangMessage(chip.dataset.prompt);
+        });
+      });
+
+      document.getElementById("xiangChatForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("xiangChatInput");
+        const txt = inp.value.trim();
+        if (!txt) return;
+        inp.value = "";
+        handleSendXiangMessage(txt);
+      });
+
+      let resizeRaf = null;
+      window.addEventListener("resize", () => {
+        if (resizeRaf) return;
+        resizeRaf = requestAnimationFrame(() => {
+          resizeRaf = null;
+          applyXiangPosition();
+        });
+      });
+    }
+
+    function initApp() {
+      bindGlobalEvents();
+      switchView(state.activeView || "square");
+      applyXiangPosition();
+      updateXiangBrainBadge();
+      renderXiangMessages();
+      if (state.xiang.chatOpen && state.xiang.visible !== false) {
+        xiangChatPanel.classList.add("open");
+        positionXiangChatPanelNearMascot();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
